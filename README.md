@@ -1,5 +1,7 @@
 # Before & After Post Maker
 
+**Use it free in your browser: <https://wheelereli94-blip.github.io/before-after-post/>** (no sign-up, no ads; the AI part uses your own free Google key).
+
 A free, simple web app for any service business that posts job photos: cleaning, detailing, landscaping, remodeling, pressure washing and more.
 
 Drop in a before photo and an after photo, and get a polished card ready to post: side by side or top and bottom, in square (1080×1080), portrait (1080×1350) or wide (1600×1000). Add your business name, a short tagline, BEFORE / AFTER labels and pick a color theme. Download it as a PNG, or share it straight from your phone.
