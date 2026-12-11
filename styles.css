@@ -7,7 +7,11 @@
   --bg: #ffffff;
   --soft: #f9fafb;
   --error: #b91c1c;
+  --field-bg: #ffffff;
+  --field-line: #cbd5e1;
+  --tint: #eff6ff;
   --radius: 12px;
+  color-scheme: light dark;
   font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   color: var(--text);
   background: var(--bg);
@@ -16,10 +20,17 @@
 
 * { box-sizing: border-box; }
 
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+
 body {
   margin: 0;
-  padding: 0 16px 32px;
+  /* Room for the notch and home bar when opened from the home screen. */
+  padding: env(safe-area-inset-top, 0px) max(16px, env(safe-area-inset-right, 0px)) max(32px, env(safe-area-inset-bottom, 0px)) max(16px, env(safe-area-inset-left, 0px));
+  overflow-x: hidden;
+  overflow-wrap: break-word;
 }
+
+img { max-width: 100%; }
 
 a { color: var(--accent-dark); }
 
@@ -99,46 +110,57 @@ legend { font-weight: 600; padding: 0; margin-bottom: 6px; }
   gap: 8px;
   align-content: start;
 }
-.photo-card.drop { border-color: var(--accent); background: #eff6ff; }
+.photo-card.drop { border-color: var(--accent); background: var(--tint); }
 
 .file-button {
-  display: block;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 48px;
   text-align: center;
   padding: 10px;
-  border: 2px dashed #cbd5e1;
+  border: 2px dashed var(--field-line);
   border-radius: 10px;
   cursor: pointer;
   font-weight: 600;
   color: var(--accent-dark);
 }
-.file-button:hover { background: #eff6ff; }
+.file-button:hover { background: var(--tint); }
 .file-button:focus-within { outline: 3px solid var(--accent); outline-offset: 2px; }
 
-.toggle { display: grid; gap: 4px; font-size: 0.95rem; }
+.toggle { display: grid; gap: 0; font-size: 0.95rem; }
 
-.choice-row { display: flex; flex-wrap: wrap; gap: 8px 16px; }
+/* Radio and checkbox rows: big enough to tap (44px). */
+.toggle label, .choice-row label {
+  display: flex; align-items: center; gap: 8px;
+  min-height: 44px; cursor: pointer;
+}
+input[type="radio"], input[type="checkbox"] { width: 20px; height: 20px; margin: 0; flex: none; }
+
+.choice-row { display: flex; flex-wrap: wrap; gap: 0 16px; }
 .choice-row legend { width: 100%; }
 
 .field { display: grid; gap: 4px; margin-bottom: 12px; font-weight: 500; }
-.check { display: flex; gap: 8px; align-items: flex-start; margin: 8px 0 12px; }
-.check input { margin-top: 4px; }
+.check { display: flex; gap: 10px; align-items: flex-start; margin: 4px 0 8px; padding: 10px 0; cursor: pointer; }
+.check input { margin-top: 2px; }
 .two-col { display: grid; gap: 12px; grid-template-columns: 1fr 1fr; }
 
 input[type="text"], input[type="password"], select, textarea {
   font: inherit;
   width: 100%;
   padding: 10px 12px;
-  border: 1px solid #cbd5e1;
+  border: 1px solid var(--field-line);
   border-radius: 8px;
-  background: #fff;
+  background: var(--field-bg);
   color: var(--text);
+  min-height: 44px;
 }
 textarea { resize: vertical; }
 input:focus-visible, select:focus-visible, textarea:focus-visible, button:focus-visible {
   outline: 3px solid var(--accent);
   outline-offset: 2px;
 }
-input[type="range"] { width: 100%; accent-color: var(--accent); }
+input[type="range"] { width: 100%; min-height: 44px; accent-color: var(--accent); }
 input[type="radio"], input[type="checkbox"] { accent-color: var(--accent); }
 
 button {
@@ -146,24 +168,26 @@ button {
   font-weight: 600;
   border-radius: 8px;
   padding: 10px 16px;
+  min-height: 44px;
   cursor: pointer;
-  border: 1px solid #cbd5e1;
-  background: #fff;
+  border: 1px solid var(--field-line);
+  background: var(--field-bg);
   color: var(--text);
+  touch-action: manipulation;
 }
 button:hover { background: var(--soft); }
 button:disabled { opacity: 0.6; cursor: progress; }
 button.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
 button.primary:hover { background: var(--accent-dark); }
 button.link-button {
-  border: 0; background: none; padding: 4px 0;
+  border: 0; background: none; padding: 4px 0; min-height: 44px;
   color: var(--accent-dark); text-decoration: underline; justify-self: start;
 }
 #swap { margin-top: 12px; }
 
 .themes { display: flex; flex-wrap: wrap; gap: 8px; }
 .theme {
-  display: flex; align-items: center; gap: 8px;
+  display: flex; align-items: center; gap: 8px; min-height: 44px;
   border: 1px solid var(--line); border-radius: 999px;
   padding: 6px 12px 6px 6px; cursor: pointer;
 }
@@ -184,7 +208,13 @@ button.link-button {
 .caption button { justify-self: start; }
 
 .settings { margin-top: 16px; border-top: 1px solid var(--line); padding-top: 12px; }
-.settings summary { cursor: pointer; font-weight: 600; margin-bottom: 8px; }
+.settings summary { cursor: pointer; font-weight: 600; margin-bottom: 8px; min-height: 44px; display: flex; align-items: center; }
+
+.history-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; }
+.history-item { display: flex; gap: 12px; align-items: flex-start; border: 1px solid var(--line); border-radius: 10px; padding: 10px; }
+.history-item img { width: 96px; height: auto; border-radius: 6px; flex: none; border: 1px solid var(--line); }
+.history-meta { display: grid; gap: 2px; min-width: 0; }
+.history-meta .actions { margin-top: 4px; gap: 4px 12px; }
 
 .site-footer {
   max-width: 1100px;
@@ -194,9 +224,34 @@ button.link-button {
   color: var(--muted);
   font-size: 0.9rem;
 }
+.footer-row { display: flex; flex-wrap: wrap; gap: 8px 20px; align-items: center; }
+.footer-row a { display: inline-flex; align-items: center; min-height: 44px; font-weight: 600; }
 
 @media (max-width: 420px) {
   .photo-grid, .two-col { grid-template-columns: 1fr; }
+  .site-header { padding-top: 16px; }
+  .site-header h1 { font-size: 1.4rem; }
+  .panel { padding: 14px 12px; }
+  .actions > button { flex: 1 1 auto; }
+  .history-item img { width: 80px; }
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --accent: #3b82f6;
+    --accent-dark: #93c5fd;
+    --text: #f3f4f6;
+    --muted: #9ca3af;
+    --line: #374151;
+    --bg: #111827;
+    --soft: #1f2937;
+    --error: #f87171;
+    --field-bg: #1f2937;
+    --field-line: #4b5563;
+    --tint: #1e3a8a;
+  }
+  button.primary { background: #2563eb; border-color: #2563eb; }
+  button.primary:hover { background: #1d4ed8; }
 }
 
 @media (min-width: 900px) {

@@ -252,3 +252,49 @@ export function describeApiError(status, body) {
   if (status >= 500) return 'Google is busy or having trouble. Try again in a little while.';
   return `Something went wrong (error ${status}). Please try again.`;
 }
+
+// ---------- sharing ----------
+
+/**
+ * How the Share button should send the picture, best first.
+ * files: the phone's share sheet with the picture attached.
+ * download: save the picture (and copy the caption) so it can be posted by hand.
+ */
+export function chooseShareMethod({ canShareFiles = false } = {}) {
+  return canShareFiles ? 'files' : 'download';
+}
+
+/** How "Tell a friend" should share the app link. */
+export function chooseLinkShareMethod({ canShare = false, canCopy = false } = {}) {
+  if (canShare) return 'share';
+  if (canCopy) return 'copy';
+  return 'show';
+}
+
+/** Caption to send along with a shared picture: the first one written, Facebook first. */
+export function shareCaption(captions) {
+  if (!captions || typeof captions !== 'object') return '';
+  for (const k of ['facebook', 'instagram', 'google']) {
+    const v = typeof captions[k] === 'string' ? captions[k].trim() : '';
+    if (v) return v;
+  }
+  return '';
+}
+
+// ---------- photo input ----------
+
+/** True when a file looks like an iPhone HEIC/HEIF photo. */
+export function looksLikeHeic(file) {
+  const type = String((file && file.type) || '').toLowerCase();
+  const name = String((file && file.name) || '').toLowerCase();
+  return /image\/hei[cf]/.test(type) || /\.(heic|heif)$/.test(name);
+}
+
+/** Plain message for a photo the browser could not open. */
+export function photoErrorMessage(file) {
+  if (looksLikeHeic(file)) {
+    return 'This browser can\'t open iPhone HEIC photos. Please use a JPG or a screenshot of the photo instead. '
+      + '(On iPhone you can set Settings > Camera > Formats > Most Compatible.)';
+  }
+  return 'Could not open that picture. Please use a JPG or PNG, or take a screenshot of it and use that.';
+}

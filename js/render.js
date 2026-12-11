@@ -2,7 +2,7 @@
 import { SIZES, THEMES, computeLayout, photoPlacement, fitText } from './logic.js';
 
 const FONT = 'system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif';
-export const CREDIT_TEXT = 'Made free with Before & After Post Maker';
+export const CREDIT_TEXT = 'Made free with Before & After Post Maker · by5.app';
 
 function roundRectPath(ctx, x, y, w, h, r) {
   const rr = Math.max(0, Math.min(r, w / 2, h / 2));
@@ -140,4 +140,16 @@ export function imageToJpegBase64(img, maxSide, scaleToFit) {
   ctx.fillRect(0, 0, width, height);
   ctx.drawImage(img, 0, 0, width, height);
   return c.toDataURL('image/jpeg', 0.85).split(',')[1];
+}
+
+/** Small JPEG data URL of the finished card, for the on-device history list. */
+export function canvasThumb(source, maxSide, scaleToFit, quality = 0.72) {
+  const { width, height } = scaleToFit(source.width, source.height, maxSide);
+  const c = document.createElement('canvas');
+  c.width = width;
+  c.height = height;
+  const ctx = c.getContext('2d');
+  ctx.imageSmoothingQuality = 'high';
+  ctx.drawImage(source, 0, 0, width, height);
+  return c.toDataURL('image/jpeg', quality);
 }

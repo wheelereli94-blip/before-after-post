@@ -2,11 +2,36 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Before &amp; After Post Maker</title>
   <meta name="description" content="Drop in before and after photos and get a clean side-by-side card plus captions for Google Business, Facebook and Instagram. Free, works in your browser.">
   <meta name="theme-color" content="#2563eb">
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='15' height='32' rx='4' fill='%239ca3af'/%3E%3Crect x='17' width='15' height='32' rx='4' fill='%232563eb'/%3E%3C/svg%3E">
+  <meta name="color-scheme" content="light dark">
+  <link rel="canonical" href="https://wheelereli94-blip.github.io/before-after-post/">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+  <link rel="icon" href="icons/icon-192.png" type="image/png" sizes="192x192">
+  <link rel="apple-touch-icon" href="icons/icon-192.png">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Before/After">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+
+  <!-- Link previews (Facebook, iMessage, LinkedIn, X and others) -->
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Before &amp; After Post Maker">
+  <meta property="og:title" content="Before &amp; After Post Maker">
+  <meta property="og:description" content="Turn before and after job photos into a clean post in seconds, plus captions for Google, Facebook and Instagram. Free, works on your phone.">
+  <meta property="og:url" content="https://wheelereli94-blip.github.io/before-after-post/">
+  <meta property="og:image" content="https://wheelereli94-blip.github.io/before-after-post/og-image.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="A before and after photo card next to the words Before and After Post Maker">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Before &amp; After Post Maker">
+  <meta name="twitter:description" content="Turn before and after job photos into a clean post in seconds. Free, works on your phone.">
+  <meta name="twitter:image" content="https://wheelereli94-blip.github.io/before-after-post/og-image.png">
+  <meta name="twitter:image:alt" content="A before and after photo card next to the words Before and After Post Maker">
   <link rel="stylesheet" href="styles.css">
 </head>
 <body>
@@ -65,6 +90,7 @@
             <button type="button" class="link-button" data-reset="after">Re-center</button>
           </fieldset>
         </div>
+        <p class="status" id="photo-status" role="status" aria-live="polite"></p>
         <button type="button" id="swap" class="secondary">Swap before and after</button>
       </section>
 
@@ -107,7 +133,7 @@
         <fieldset class="themes" id="themes">
           <legend class="visually-hidden">Color theme</legend>
         </fieldset>
-        <label class="check"><input type="checkbox" id="show-credit" checked> Show small "Made free with Before &amp; After Post Maker" line</label>
+        <label class="check"><input type="checkbox" id="show-credit" checked> Show small "Made free with Before &amp; After Post Maker · by5.app" line</label>
       </section>
 
       <section class="panel" aria-labelledby="captions-title">
@@ -185,12 +211,24 @@
           <p class="status" id="settings-status" role="status" aria-live="polite"></p>
         </details>
       </section>
+
+      <section class="panel" id="history-panel" aria-labelledby="history-title" hidden>
+        <h2 id="history-title">Your recent posts</h2>
+        <p class="muted small">Kept only on this device when you save, share or write captions: a small preview and the words, not your photos.</p>
+        <ul class="history-list" id="history-list"></ul>
+        <p class="status" id="history-status" role="status" aria-live="polite"></p>
+        <button type="button" id="history-clear" class="link-button">Clear all</button>
+      </section>
     </div>
   </main>
 
   <footer class="site-footer">
     <p>Your photos never leave your device. They are only sent to Google if you ask for captions, using your own key.</p>
-    <!-- CREDIT LINE PLACEHOLDER: add a "made by" credit line here later. -->
+    <div class="footer-row">
+      <button type="button" id="tell-friend" class="secondary">Tell a friend about this app</button>
+      <a href="https://by5.app/" target="_blank" rel="noopener">Made with BY5</a>
+    </div>
+    <p class="status" id="friend-status" role="status" aria-live="polite"></p>
   </footer>
 
   <script type="module" src="js/app.js"></script>

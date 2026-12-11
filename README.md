@@ -6,6 +6,23 @@ Drop in a before photo and an after photo, and get a polished card ready to post
 
 If you want, AI can look at the two photos and write three short captions: one for Google Business, one for Facebook and one for Instagram (with a few hashtags). Captions are optional; the app works fully without them.
 
+## Install on your phone
+
+It works like an app once added to your home screen, and opens even without internet (captions still need internet).
+
+- **iPhone (Safari):** open the site, tap the Share button, then **Add to Home Screen**.
+- **Android (Chrome):** open the site, tap the ⋮ menu, then **Install app** or **Add to Home screen**.
+
+## What's new
+
+- **Install to home screen** with its own icon, and it opens offline (a small service worker keeps a copy of the app files; AI caption requests always go straight to Google and are never stored).
+- **One-tap Share** on phones: opens the share sheet with the picture attached and copies your caption so you can paste it. Where sharing pictures isn't supported, the button saves the picture and copies the caption instead.
+- **Your recent posts:** the last 12 posts you saved, shared or wrote captions for are kept on this device (a small preview and the words, never the full photos). Tap **Use these words again** to bring back the business name, colors and captions. **Clear all** removes them.
+- **Nicer link previews** when the site link is pasted into Facebook, iMessage, LinkedIn or X.
+- **Phone-friendly layout:** bigger tap targets, room for the notch when installed, and a dark look when your phone is in dark mode.
+- **Clear photo errors:** if a browser can't open an iPhone HEIC photo, the app says so and asks for a JPG or a screenshot instead of failing quietly.
+- **Tell a friend** button to share the app link, and a small "Made with BY5" link in the footer. The optional credit line on the picture now ends with "by5.app" (turn it off in Colors).
+
 ## How to use
 
 1. **Add your photos.** Pick or take a before photo and an after photo. Drag each one in the preview to line it up, and use Zoom or "Fit whole photo" if needed.
@@ -19,6 +36,8 @@ If you want, AI can look at the two photos and write three short captions: one f
 - Your key is saved only in your browser's local storage. Use **Remove my key** in Settings to delete it.
 - On Google's free tier, Google may use what you send to improve its products, so don't send anything you're not okay with.
 - Your layout choices, business name and tagline are remembered in your browser's local storage so you don't have to retype them.
+- Recent posts (a small preview picture and the words) are kept only in this browser's local storage. Use **Clear all** under Your recent posts to delete them.
+- There are no analytics, trackers or ads.
 
 ## Captions (optional)
 
@@ -47,10 +66,15 @@ node --test
 
 - `index.html` – the page
 - `styles.css` – the look
+- `manifest.webmanifest`, `icons/` – home screen name and icons
+- `sw.js` – offline copy of the app files (bump `VERSION` when you change the file list)
+- `og-image.png` – the link-preview picture
+- `tools/make-images.py` – re-creates the icons and link-preview picture (needs Python with Pillow; not used by the site)
 - `js/app.js` – connects the page controls to the card
 - `js/render.js` – draws the card on a canvas
 - `js/gemini.js` – the optional caption request to Google
-- `js/logic.js` – pure logic (layout math, photo placement, reading the AI's JSON), covered by `test/logic.test.js`
+- `js/logic.js` – pure logic (layout math, photo placement, reading the AI's JSON, share choices, photo error messages), covered by `test/logic.test.js` and `test/upgrades.test.js`
+- `js/history.js` – pure logic for the recent posts list, covered by `test/history.test.js`
 
 ## License
 
