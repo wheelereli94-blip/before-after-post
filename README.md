@@ -39,6 +39,8 @@ It works like an app once added to your home screen, and opens even without inte
 - Recent posts (a small preview picture and the words) are kept only in this browser's local storage. Use **Clear all** under Your recent posts to delete them.
 - There are no analytics, trackers or ads.
 
+- **BY5 links:** after you download or share a picture or write captions, a small note (you can hide it) and a footer line link to BY5's free sign-up. Links carry UTM tags that say only which tool and spot the click came from (built in `js/by5-link.js`).
+
 ## Captions (optional)
 
 1. Get a free key at <https://aistudio.google.com/apikey>.

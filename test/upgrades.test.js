@@ -85,7 +85,7 @@ test('page has link-preview tags and the BY5 footer link', () => {
     assert.ok(html.includes(`"${tag}"`), `${tag} missing`);
   }
   assert.ok(existsSync(join(root, 'og-image.png')));
-  assert.match(html, /<a href="https:\/\/by5\.app\/" target="_blank" rel="noopener">Made with BY5<\/a>/);
+  assert.match(html, /<a href="https:\/\/by5\.app\/\?utm_source=before-after-post[^"]*" target="_blank" rel="noopener">Made with BY5<\/a>/);
   assert.ok(!html.includes('PLACEHOLDER'));
   assert.match(html, /rel="manifest" href="manifest\.webmanifest"/);
 });

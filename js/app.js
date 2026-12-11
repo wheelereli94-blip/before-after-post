@@ -6,6 +6,7 @@ import {
 import { drawCard, layoutFor, imageToJpegBase64, canvasThumb } from './render.js';
 import { writeCaptions } from './gemini.js';
 import { reportMailto } from './report-link.js';
+import { by5SignupLink } from './by5-link.js';
 import {
   HISTORY_STORE, parseHistory, upsertEntry, removeEntry, fitToBudget, newEntryId, describeWhen, hasCaptions,
 } from './history.js';
@@ -13,6 +14,7 @@ import {
 const KEY_STORE = 'bapm.apiKey';
 const MODEL_STORE = 'bapm.model';
 const PREFS_STORE = 'bapm.prefs';
+const BY5_HIDDEN_STORE = 'bapm.by5Hidden';
 
 const $ = (id) => document.getElementById(id);
 const canvas = $('card');
@@ -309,6 +311,7 @@ $('download').addEventListener('click', async () => {
     const blob = await cardBlob();
     downloadBlob(blob);
     recordHistory();
+    showBy5Cta();
     setStatus('save-status', 'Saved. Check your downloads.');
   } catch {
     setStatus('save-status', 'Could not make the picture. Please try again.', true);
@@ -360,6 +363,7 @@ async function saveAndCopy(blobPromise, caption, lead = 'Picture saved.') {
     const blob = await blobPromise;
     downloadBlob(blob);
     recordHistory();
+    showBy5Cta();
     const copied = caption ? await copyText(caption) : false;
     setStatus('save-status', copied ? `${lead} Caption copied too, paste it into your post.` : `${lead} Check your downloads.`);
   } catch {
@@ -379,6 +383,7 @@ function shareFiles(blob, caption) {
   const copied = copyCaptionQuietly(caption);
   navigator.share(data).then(async () => {
     recordHistory();
+    showBy5Cta();
     setStatus('save-status', (await copied) ? 'Shared. Your caption is copied, paste it into the post.' : 'Shared.');
   }).catch((err) => {
     if (err && err.name === 'AbortError') return;
@@ -407,6 +412,16 @@ $('share').addEventListener('click', () => {
     return;
   }
   saveAndCopy(cardBlob(), caption);
+});
+
+// ---------- BY5 note after a picture or captions are made (can be hidden for good) ----------
+$('by5-cta-link').href = by5SignupLink('before-after-post', 'result');
+function showBy5Cta() {
+  if (load(BY5_HIDDEN_STORE) !== '1') $('by5-cta').hidden = false;
+}
+$('by5-cta-close').addEventListener('click', () => {
+  store(BY5_HIDDEN_STORE, '1');
+  $('by5-cta').hidden = true;
 });
 
 // ---------- tell a friend (shares the app link) ----------
@@ -623,6 +638,7 @@ $('write-captions').addEventListener('click', async () => {
     $('caption-results').hidden = false;
     setStatus('caption-status', 'Done. Edit them if you like, then copy.');
     recordHistory();
+    showBy5Cta();
   } catch (err) {
     if (err && err.name === 'AbortError') return;
     setStatus('caption-status', (err && err.message) || 'Something went wrong. Please try again.', true);
