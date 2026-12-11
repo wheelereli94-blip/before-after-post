@@ -1,6 +1,6 @@
 // Offline support. Keeps a copy of the app files so it opens without internet.
 // Bump VERSION whenever the list below changes.
-const VERSION = 'bapm-v4';
+const VERSION = 'bapm-v5';
 
 // Paths are relative to this file, so the site works under /before-after-post/ on GitHub Pages.
 const SHELL = [
@@ -15,6 +15,18 @@ const SHELL = [
   'js/logic.js',
   'js/report-link.js',
   'js/by5-link.js',
+  'js/config.js',
+  'js/track.js',
+  'js/errors.js',
+  'js/referral.js',
+  'js/webhook.js',
+  'js/embed.js',
+  'js/embed-early.js',
+  'js/extras.js',
+  'js/onboarding.js',
+  'embed.html',
+  'llms.txt',
+  'sitemap.xml',
   'js/history.js',
   'icons/icon.svg',
   'icons/icon-192.png',

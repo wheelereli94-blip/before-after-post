@@ -10,6 +10,12 @@ import { by5SignupLink } from './by5-link.js';
 import {
   HISTORY_STORE, parseHistory, upsertEntry, removeEntry, fitToBudget, newEntryId, describeWhen, hasCaptions,
 } from './history.js';
+import { CONFIG } from './config.js';
+import { track, trackResult, trackShare } from './track.js';
+import { errorCategory } from './errors.js';
+import { referralUrl } from './referral.js';
+import { setupEmbed, postEmbedResult } from './embed.js';
+import { setupExtras, sendToWebhook, trackKeySaved } from './extras.js';
 
 const KEY_STORE = 'bapm.apiKey';
 const MODEL_STORE = 'bapm.model';
@@ -305,6 +311,17 @@ function downloadBlob(blob) {
   setTimeout(() => URL.revokeObjectURL(url), 10000);
 }
 
+// Stats get only the layout and size; the visitor's own webhook (if set) gets a note with the
+// look and job type; the embed parent gets layout and size. Never the photos or the picture.
+function pictureMade(how) {
+  const look = { layout: state.arrangement, size: state.size, theme: state.theme };
+  trackResult({ kind: 'picture', layout: look.layout, size: look.size });
+  trackShare(how, { what: 'picture' });
+  const jobType = $('job-type').value === 'other' ? $('job-other').value : $('job-type').value;
+  sendToWebhook({ type: 'picture', action: how, ...look, job_type: jobType });
+  postEmbedResult({ kind: 'picture', layout: look.layout, size: look.size });
+}
+
 $('download').addEventListener('click', async () => {
   if (needPhotos()) return;
   try {
@@ -312,6 +329,7 @@ $('download').addEventListener('click', async () => {
     downloadBlob(blob);
     recordHistory();
     showBy5Cta();
+    pictureMade('downloaded');
     setStatus('save-status', 'Saved. Check your downloads.');
   } catch {
     setStatus('save-status', 'Could not make the picture. Please try again.', true);
@@ -364,6 +382,7 @@ async function saveAndCopy(blobPromise, caption, lead = 'Picture saved.') {
     downloadBlob(blob);
     recordHistory();
     showBy5Cta();
+    pictureMade('downloaded');
     const copied = caption ? await copyText(caption) : false;
     setStatus('save-status', copied ? `${lead} Caption copied too, paste it into your post.` : `${lead} Check your downloads.`);
   } catch {
@@ -384,6 +403,7 @@ function shareFiles(blob, caption) {
   navigator.share(data).then(async () => {
     recordHistory();
     showBy5Cta();
+    pictureMade('shared');
     setStatus('save-status', (await copied) ? 'Shared. Your caption is copied, paste it into the post.' : 'Shared.');
   }).catch((err) => {
     if (err && err.name === 'AbortError') return;
@@ -425,18 +445,20 @@ $('by5-cta-close').addEventListener('click', () => {
 });
 
 // ---------- tell a friend (shares the app link) ----------
-const appUrl = new URL('./', location.href).href;
+const appUrl = referralUrl(CONFIG.url, CONFIG.app);
 $('tell-friend').addEventListener('click', async () => {
   const method = chooseLinkShareMethod({ canShare: Boolean(navigator.share), canCopy: Boolean(navigator.clipboard) });
   if (method === 'share') {
     try {
       await navigator.share({ title: document.title, text: 'Free tool that turns before and after job photos into a post:', url: appUrl });
+      trackShare('shared', { what: 'app_link' });
       return;
     } catch (err) {
       if (err && err.name === 'AbortError') return;
     }
   }
   const ok = method !== 'show' && await copyText(appUrl);
+  if (ok) trackShare('copied', { what: 'app_link' });
   setStatus('friend-status', ok ? 'Link copied. Paste it to a friend.' : `Send this link: ${appUrl}`);
 });
 
@@ -593,6 +615,7 @@ $('save-settings').addEventListener('click', () => {
   store(KEY_STORE, key);
   store(MODEL_STORE, model === DEFAULT_MODEL ? null : model);
   setStatus('settings-status', key ? 'Saved in this browser.' : 'Saved. No key yet.');
+  if (key) trackKeySaved();
 });
 
 $('forget-key').addEventListener('click', () => {
@@ -639,8 +662,12 @@ $('write-captions').addEventListener('click', async () => {
     setStatus('caption-status', 'Done. Edit them if you like, then copy.');
     recordHistory();
     showBy5Cta();
+    trackResult({ kind: 'captions', tone: $('tone').value });
+    sendToWebhook({ type: 'captions', job_type: jobType, tone: $('tone').value, captions: caps });
+    postEmbedResult({ kind: 'captions', count: 3 });
   } catch (err) {
     if (err && err.name === 'AbortError') return;
+    track('result_failed', { kind: 'captions', error: errorCategory(err) });
     setStatus('caption-status', (err && err.message) || 'Something went wrong. Please try again.', true);
   } finally {
     btn.disabled = false;
@@ -678,6 +705,7 @@ document.addEventListener('click', async (e) => {
   const btn = e.target.closest('[data-copy]');
   if (!btn) return;
   const ok = await copyText($(btn.dataset.copy).value);
+  if (ok) trackShare('copied', { what: 'caption' });
   const old = btn.textContent;
   btn.textContent = ok ? 'Copied' : 'Copy failed';
   setTimeout(() => { btn.textContent = old; }, 1500);
@@ -701,6 +729,11 @@ bindCheck('show-credit', 'showCredit');
 loadSettings();
 renderHistory();
 render();
+setupExtras({
+  hasKey: () => Boolean((load(KEY_STORE) || '').trim()),
+  openSettings: () => { $('settings').open = true; $('api-key').focus(); },
+});
+setupEmbed({ app: CONFIG.app, onLoaded: () => track('embed_loaded') });
 
 // Offline support and "Add to Home Screen". The app works the same without it.
 if ('serviceWorker' in navigator && window.isSecureContext) {

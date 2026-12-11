@@ -243,9 +243,11 @@ export function describeApiError(status, body) {
     ? body.error.details.map((d) => d && d.reason).filter(Boolean).join(' ')
     : '';
   if (/API_KEY_INVALID|API key not valid|API key expired/i.test(msg + ' ' + reason)) {
-    return 'Your key was not accepted. Check it in Settings, or get a new one.';
+    return 'Your key was not accepted (it may be mistyped or expired). Check it in Settings, or make a new free key at aistudio.google.com/apikey.';
   }
-  if (status === 429) return 'Too many requests right now (rate limit). Wait a minute and try again.';
+  if (status === 429 || /RESOURCE_EXHAUSTED|quota/i.test(msg + ' ' + reason)) {
+    return 'Too many requests right now (rate limit). Free Gemini keys allow a few requests a minute and a daily amount. Wait a minute and try again.';
+  }
   if (status === 401 || status === 403) return 'This key is not allowed to use this model. Check the key and model in Settings.';
   if (status === 404) return 'That model was not found. Check the model name in Settings.';
   if (status === 400) return 'Google could not read this request. Try other photos or check the model name in Settings.';

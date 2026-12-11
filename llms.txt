@@ -1,0 +1,32 @@
+# Before & After Post Maker
+
+> Free before and after photo maker for service businesses. Make a side-by-side post and AI captions for Google, Facebook and Instagram. A free web and Android app made by BY5 (https://by5.app/).
+
+Before & After Post Maker turns two job photos into a clean before and after picture for Google Business, Facebook and Instagram. Pick side by side or top and bottom, a size, colors and your business name, then download or share it.
+
+## What it does
+
+- Combine a before photo and an after photo into one card: side by side or top and bottom; square, portrait or wide.
+- Drag, zoom and fit each photo; add a business name, tagline, BEFORE/AFTER labels and a color theme.
+- Download the PNG or share it with the phone share sheet.
+- Optional AI captions for Google Business, Facebook and Instagram, using the visitor's own Google Gemini key.
+- Recent posts kept on the device (small preview and words only).
+
+## Who it is for
+
+Cleaners, detailers, landscapers, painters, remodelers and other local service businesses posting job photos.
+
+## How data is handled
+
+- No account and no sign-up. Free to use.
+- The visitor's work is saved only in their own browser on their device.
+- AI features use the visitor's own Google Gemini API key, saved only in their browser. Content goes from the browser straight to Google's Gemini API, never to BY5, and only when the visitor asks.
+- Anonymous usage stats (a random device ID and coarse events like "a result was made", never files, text, results, names, emails or location) go to PostHog on BY5's behalf. Visitors can turn them off in Settings; Global Privacy Control is honored.
+- Optional webhook: a visitor can send their own results to an https address they choose.
+
+## Links
+
+- [Before & After Post Maker](https://wheelereli94-blip.github.io/before-after-post/): open the app in any browser.
+- [Embed it on your site](https://wheelereli94-blip.github.io/before-after-post/embed.html): one iframe with `?embed=1`, plus postMessage events for height and results.
+- [Privacy policy](https://wheelereli94-blip.github.io/before-after-post/privacy.html): what is stored, what is sent, and how to turn stats off.
+- [BY5](https://by5.app/): software for local service businesses (scheduling, quotes, invoices), free to start. Contact: info@by5.app.
