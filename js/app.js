@@ -5,6 +5,7 @@ import {
 } from './logic.js';
 import { drawCard, layoutFor, imageToJpegBase64, canvasThumb } from './render.js';
 import { writeCaptions } from './gemini.js';
+import { reportMailto } from './report-link.js';
 import {
   HISTORY_STORE, parseHistory, upsertEntry, removeEntry, fitToBudget, newEntryId, describeWhen, hasCaptions,
 } from './history.js';
@@ -628,6 +629,14 @@ $('write-captions').addEventListener('click', async () => {
   } finally {
     btn.disabled = false;
   }
+});
+
+// Play AI content policy: "Report this result" opens an email draft with the captions shown
+// (capped, editable before sending). Built on tap so it matches any edits. No photos or key.
+$('report-captions').addEventListener('click', (e) => {
+  const caps = currentCaptions();
+  const text = [caps.google, caps.facebook, caps.instagram].filter(Boolean).join('\n\n');
+  e.currentTarget.href = reportMailto('Before & After Post Maker', text);
 });
 
 async function copyText(text) {
