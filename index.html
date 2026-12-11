@@ -1,0 +1,198 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Before &amp; After Post Maker</title>
+  <meta name="description" content="Drop in before and after photos and get a clean side-by-side card plus captions for Google Business, Facebook and Instagram. Free, works in your browser.">
+  <meta name="theme-color" content="#2563eb">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='15' height='32' rx='4' fill='%239ca3af'/%3E%3Crect x='17' width='15' height='32' rx='4' fill='%232563eb'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="site-header">
+    <h1>Before &amp; After Post Maker</h1>
+    <p class="lead">Drop in your before and after photos. Get a clean card to post, plus captions if you want them. Free, and your photos stay on your device.</p>
+  </header>
+
+  <main class="layout">
+    <section class="preview" aria-labelledby="preview-title">
+      <h2 id="preview-title" class="visually-hidden">Preview</h2>
+      <div class="canvas-wrap">
+        <canvas id="card" tabindex="0" role="img" aria-label="Preview of your before and after card"></canvas>
+      </div>
+      <p class="hint" id="drag-hint">Drag a photo in the preview to move it. Keyboard: press B or A to pick a photo, then use the arrow keys.</p>
+      <div class="actions">
+        <button type="button" id="download" class="primary">Download picture</button>
+        <button type="button" id="share" hidden>Share</button>
+      </div>
+      <p class="status" id="save-status" role="status" aria-live="polite"></p>
+    </section>
+
+    <div class="controls">
+      <section class="panel" aria-labelledby="photos-title">
+        <h2 id="photos-title">1. Photos</h2>
+        <div class="photo-grid">
+          <fieldset class="photo-card" data-photo="before">
+            <legend>Before</legend>
+            <label class="file-button">
+              <input type="file" accept="image/*" id="file-before" class="visually-hidden">
+              <span>Choose or take a photo</span>
+            </label>
+            <div class="toggle" role="radiogroup" aria-label="Before photo sizing">
+              <label><input type="radio" name="mode-before" value="fill" checked> Fill</label>
+              <label><input type="radio" name="mode-before" value="fit"> Fit whole photo</label>
+            </div>
+            <label class="field">Zoom
+              <input type="range" id="zoom-before" min="1" max="3" step="0.01" value="1">
+            </label>
+            <button type="button" class="link-button" data-reset="before">Re-center</button>
+          </fieldset>
+
+          <fieldset class="photo-card" data-photo="after">
+            <legend>After</legend>
+            <label class="file-button">
+              <input type="file" accept="image/*" id="file-after" class="visually-hidden">
+              <span>Choose or take a photo</span>
+            </label>
+            <div class="toggle" role="radiogroup" aria-label="After photo sizing">
+              <label><input type="radio" name="mode-after" value="fill" checked> Fill</label>
+              <label><input type="radio" name="mode-after" value="fit"> Fit whole photo</label>
+            </div>
+            <label class="field">Zoom
+              <input type="range" id="zoom-after" min="1" max="3" step="0.01" value="1">
+            </label>
+            <button type="button" class="link-button" data-reset="after">Re-center</button>
+          </fieldset>
+        </div>
+        <button type="button" id="swap" class="secondary">Swap before and after</button>
+      </section>
+
+      <section class="panel" aria-labelledby="layout-title">
+        <h2 id="layout-title">2. Layout</h2>
+        <fieldset class="choice-row">
+          <legend>Arrange photos</legend>
+          <label><input type="radio" name="arrangement" value="side" checked> Side by side</label>
+          <label><input type="radio" name="arrangement" value="stack"> Top and bottom</label>
+        </fieldset>
+        <fieldset class="choice-row">
+          <legend>Picture size</legend>
+          <label><input type="radio" name="size" value="square" checked> Square 1080×1080</label>
+          <label><input type="radio" name="size" value="portrait"> Portrait 1080×1350</label>
+          <label><input type="radio" name="size" value="wide"> Wide 1600×1000</label>
+        </fieldset>
+      </section>
+
+      <section class="panel" aria-labelledby="text-title">
+        <h2 id="text-title">3. Words on the picture</h2>
+        <label class="field">Business name (optional)
+          <input type="text" id="business-name" maxlength="60" autocomplete="organization">
+        </label>
+        <label class="field">Short tagline (optional)
+          <input type="text" id="tagline" maxlength="80" placeholder="e.g. Free quotes, call today">
+        </label>
+        <label class="check"><input type="checkbox" id="show-labels" checked> Show BEFORE / AFTER labels</label>
+        <div class="two-col">
+          <label class="field">Before label
+            <input type="text" id="before-label" maxlength="20" value="BEFORE">
+          </label>
+          <label class="field">After label
+            <input type="text" id="after-label" maxlength="20" value="AFTER">
+          </label>
+        </div>
+      </section>
+
+      <section class="panel" aria-labelledby="look-title">
+        <h2 id="look-title">4. Colors</h2>
+        <fieldset class="themes" id="themes">
+          <legend class="visually-hidden">Color theme</legend>
+        </fieldset>
+        <label class="check"><input type="checkbox" id="show-credit" checked> Show small "Made free with Before &amp; After Post Maker" line</label>
+      </section>
+
+      <section class="panel" aria-labelledby="captions-title">
+        <h2 id="captions-title">5. Captions (optional)</h2>
+        <p class="muted">Let AI look at your two photos and write a caption for Google Business, Facebook and Instagram. You need your own free Google AI key (see Settings below).</p>
+        <label class="field">Type of job
+          <select id="job-type">
+            <option>House cleaning</option>
+            <option>Deep cleaning</option>
+            <option>Move-out cleaning</option>
+            <option>Carpet cleaning</option>
+            <option>Window cleaning</option>
+            <option>Pressure washing</option>
+            <option>Car detailing</option>
+            <option>Landscaping</option>
+            <option>Lawn care</option>
+            <option>Remodeling</option>
+            <option>Painting</option>
+            <option>Roofing</option>
+            <option>Gutter cleaning</option>
+            <option>Junk removal</option>
+            <option value="other">Something else…</option>
+          </select>
+        </label>
+        <label class="field" id="job-other-wrap" hidden>Describe the job
+          <input type="text" id="job-other" maxlength="60" placeholder="e.g. Deck staining">
+        </label>
+        <div class="two-col">
+          <label class="field">Town (optional)
+            <input type="text" id="town" maxlength="60" autocomplete="address-level2">
+          </label>
+          <label class="field">Tone
+            <select id="tone">
+              <option value="friendly">Friendly</option>
+              <option value="professional">Professional</option>
+              <option value="upbeat">Upbeat</option>
+              <option value="simple">Short and simple</option>
+            </select>
+          </label>
+        </div>
+        <button type="button" id="write-captions" class="primary">Write captions</button>
+        <p class="status" id="caption-status" role="status" aria-live="polite"></p>
+
+        <div id="caption-results" hidden>
+          <div class="caption">
+            <label for="cap-google">Google Business</label>
+            <textarea id="cap-google" rows="4"></textarea>
+            <button type="button" class="secondary" data-copy="cap-google">Copy</button>
+          </div>
+          <div class="caption">
+            <label for="cap-facebook">Facebook</label>
+            <textarea id="cap-facebook" rows="4"></textarea>
+            <button type="button" class="secondary" data-copy="cap-facebook">Copy</button>
+          </div>
+          <div class="caption">
+            <label for="cap-instagram">Instagram</label>
+            <textarea id="cap-instagram" rows="5"></textarea>
+            <button type="button" class="secondary" data-copy="cap-instagram">Copy</button>
+          </div>
+        </div>
+
+        <details class="settings" id="settings">
+          <summary>Settings (AI key and model)</summary>
+          <label class="field">Your Google AI key
+            <input type="password" id="api-key" autocomplete="off" spellcheck="false" placeholder="Paste your key here">
+          </label>
+          <p class="muted small"><a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener noreferrer">Get a free key</a>. It is saved only in this browser. On the free tier Google may use what you send to improve its products, so don't send anything you're not okay with.</p>
+          <label class="field">Model
+            <input type="text" id="model" autocomplete="off" spellcheck="false">
+          </label>
+          <div class="actions">
+            <button type="button" id="save-settings" class="secondary">Save</button>
+            <button type="button" id="forget-key" class="link-button">Remove my key</button>
+          </div>
+          <p class="status" id="settings-status" role="status" aria-live="polite"></p>
+        </details>
+      </section>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <p>Your photos never leave your device. They are only sent to Google if you ask for captions, using your own key.</p>
+    <!-- CREDIT LINE PLACEHOLDER: add a "made by" credit line here later. -->
+  </footer>
+
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>

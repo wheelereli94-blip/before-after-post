@@ -1,0 +1,10 @@
+{
+  "name": "before-after-post-maker",
+  "private": true,
+  "description": "Static site. No dependencies. This file only tells Node the .js files are ES modules so the tests run.",
+  "type": "module",
+  "scripts": {
+    "test": "node --test"
+  },
+  "license": "MIT"
+}
