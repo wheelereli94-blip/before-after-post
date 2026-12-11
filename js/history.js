@@ -9,7 +9,7 @@ export const HISTORY_BUDGET = 1_500_000;
 const THUMB_PREFIX = /^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/;
 const TEXT_LIMITS = { businessName: 60, tagline: 80, jobType: 60, town: 60 };
 const CAPTION_LIMIT = 3000;
-const LOOK_FIELDS = { size: ['square', 'portrait', 'wide'], arrangement: ['side', 'stack'] };
+const LOOK_FIELDS = { size: ['square', 'portrait', 'story', 'facebook', 'google', 'wide'], arrangement: ['side', 'stack'] };
 
 const str = (v, n) => (typeof v === 'string' ? v.slice(0, n) : '');
 

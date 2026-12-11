@@ -43,6 +43,7 @@
         <li>Your layout choices, business name, tagline and colors, so you don't have to retype them.</li>
         <li>Your recent posts (up to 12): a small preview picture of the post and its words (business name, tagline, captions). Never the full photos.</li>
         <li>Your Gemini API key and AI model setting.</li>
+        <li>Your logo, if you add one: a small copy, shrunk to at most 256 pixels, plus the corner and size you picked. It is drawn onto your pictures on your device and never sent anywhere.</li>
         <li>All of this is kept in your browser's local storage on your device.</li>
       </ul>
       <p>This data stays in your browser on your device. We can't see it, and it is not sent to us.</p>
@@ -73,7 +74,7 @@
       <h2>Usage statistics</h2>
       <p>To learn which features people use and to find errors, the app sends a few anonymous usage events to PostHog, an analytics service in the United States that processes them on BY5's behalf. This is on by default and you can turn it off at any time.</p>
       <ul>
-        <li><strong>Events sent:</strong> app opened, key saved (never the key), first result, result made, result shared (and whether by share sheet, download or copy), result failed (only a category such as bad key, rate limit, no connection or blocked), install prompt shown, app installed, BY5 link clicked (which spot and which page), opened as an embed, webhook sent (worked or not), report link clicked, and app errors (the error type, a short message with anything that looks like a key, email address, long number or web address details removed, and the file and line).</li>
+        <li><strong>Events sent:</strong> app opened, key saved (never the key), first result, result made, result shared (and whether by share sheet, download or copy), result failed (only a category such as bad key, rate limit, no connection or blocked), install prompt shown, app installed, BY5 link clicked (which spot and which page), opened as an embed, webhook sent (worked or not), report link clicked, feature used (only which feature, such as a logo added or a post size picked, and a count range, never what you typed or uploaded), and app errors (the error type, a short message with anything that looks like a key, email address, long number or web address details removed, and the file and line).</li>
         <li><strong>Sent with each event:</strong> a random ID made by the app and stored on your device (not your name, email, phone number, advertising ID or device ID), the app name and version, the page address without anything after ? or #, the domain of the site that sent you here, campaign tags (utm_source and similar) from the link you first arrived on, whether you use the website, the home-screen app or the Android app, a screen-size group (small, medium or large), your browser language, and coarse details such as a count range like "2-5".</li>
         <li><strong>Never sent:</strong> your photos, the picture you make, captions, business name, town or anything else you type, your Gemini key, your name, email address or phone number, or your location. We ask PostHog not to look up a location from your IP address. Like any web request, your IP address reaches PostHog's servers when events are sent; we don't send it as data and we don't use it.</li>
         <li><strong>Limits:</strong> no cookies, no session recording, no heatmaps and no click-by-click tracking, and at most 200 events per device per day.</li>
@@ -104,6 +105,7 @@
       <h2>How to delete your data</h2>
       <ul>
         <li>In <strong>Settings</strong>, <strong>Reset my stats ID</strong> deletes the random usage-stats ID from this browser (a new one is made only if stats stay on), and <strong>Remove</strong> next to the webhook deletes the webhook address.</li>
+        <li>Under <strong>4. Colors</strong>, <strong>Remove logo</strong> deletes your saved logo.</li>
         <li>Under <strong>Your recent posts</strong>, <strong>Clear all</strong> deletes the saved previews and words.</li>
         <li>In <strong>Settings</strong>, <strong>Remove my key</strong> deletes your key.</li>
         <li>Or clear this site's data in your browser settings. In Chrome on Android: Settings, Site settings, All sites, wheelereli94-blip.github.io, then Clear and reset. This also clears the data of the other free BY5 tools on this site.</li>

@@ -42,9 +42,11 @@ test('iPhone HEIC photos get a plain message', () => {
 
 test('photo pickers accept any image (iPhone photos included)', () => {
   const html = read('index.html');
-  const accepts = [...html.matchAll(/type="file"[^>]*accept="([^"]*)"/g)].map((m) => m[1]);
+  const accepts = [...html.matchAll(/type="file"[^>]*accept="([^"]*)"[^>]*id="file-(?:before|after)"/g)].map((m) => m[1]);
   assert.equal(accepts.length, 2);
   for (const a of accepts) assert.equal(a, 'image/*');
+  // The optional logo picker is separate and takes the formats a canvas can redraw everywhere.
+  assert.match(html, /type="file" id="logo-file" accept="image\/png,image\/jpeg,image\/webp"/);
 });
 
 test('service worker precaches only relative paths that exist, and skips the AI API', () => {

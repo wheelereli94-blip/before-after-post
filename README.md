@@ -2,7 +2,7 @@
 
 A free, simple web app for any service business that posts job photos: cleaning, detailing, landscaping, remodeling, pressure washing and more.
 
-Drop in a before photo and an after photo, and get a polished card ready to post: side by side or top and bottom, in square (1080×1080), portrait (1080×1350) or wide (1600×1000). Add your business name, a short tagline, BEFORE / AFTER labels and pick a color theme. Download it as a PNG, or share it straight from your phone.
+Drop in a before photo and an after photo, and get a polished card ready to post: side by side or top and bottom, sized for where you post it: Instagram square (1080×1080), Instagram portrait (1080×1350), Story or Reels (1080×1920), Facebook (1200×630), Google Business Profile (1200×900) or wide (1600×1000). The picture downloads at exactly that size. Add your business name, a short tagline, BEFORE / AFTER labels and your logo (saved only in your browser, shrunk to at most 256px, in the corner and size you pick), and pick a color theme. Download it as a PNG, or share it straight from your phone.
 
 If you want, AI can look at the two photos and write three short captions: one for Google Business, one for Facebook and one for Instagram (with a few hashtags). Captions are optional; the app works fully without them.
 
@@ -26,7 +26,7 @@ It works like an app once added to your home screen, and opens even without inte
 ## How to use
 
 1. **Add your photos.** Pick or take a before photo and an after photo. Drag each one in the preview to line it up, and use Zoom or "Fit whole photo" if needed.
-2. **Make it yours.** Choose the layout and size, type your business name and tagline, and pick colors.
+2. **Make it yours.** Choose the layout and platform size, type your business name and tagline, add your logo if you like, and pick colors.
 3. **Save and post.** Press **Download picture** (or **Share** on a phone). Optionally press **Write captions** and copy the one you need.
 
 ## Privacy

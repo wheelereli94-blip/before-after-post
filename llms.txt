@@ -6,7 +6,9 @@ Before & After Post Maker turns two job photos into a clean before and after pic
 
 ## What it does
 
-- Combine a before photo and an after photo into one card: side by side or top and bottom; square, portrait or wide.
+- Combine a before photo and an after photo into one card: side by side or top and bottom.
+- Size presets that export at exact pixels: Instagram square 1080x1080, Instagram portrait 1080x1350, Story/Reels 1080x1920, Facebook 1200x630, Google Business Profile 1200x900, or wide 1600x1000.
+- Optional logo in a corner (small, medium or large), saved only in the visitor's browser.
 - Drag, zoom and fit each photo; add a business name, tagline, BEFORE/AFTER labels and a color theme.
 - Download the PNG or share it with the phone share sheet.
 - Optional AI captions for Google Business, Facebook and Instagram, using the visitor's own Google Gemini key.

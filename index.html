@@ -37,7 +37,7 @@
     "@context": "https://schema.org",
     "@type": "SoftwareApplication",
     "name": "Before & After Post Maker",
-    "description": "Free web and Android app that turns before and after job photos into a clean side-by-side or stacked post for social media, with optional AI captions for Google Business, Facebook and Instagram using your own Gemini key. Photos stay on your device.",
+    "description": "Free web and Android app that turns before and after job photos into a clean side-by-side or stacked post sized for Instagram, Stories, Facebook or a Google Business Profile, with your logo if you like and optional AI captions for Google Business, Facebook and Instagram using your own Gemini key. Photos stay on your device.",
     "url": "https://wheelereli94-blip.github.io/before-after-post/",
     "applicationCategory": "BusinessApplication",
     "operatingSystem": "Web, Android",
@@ -112,7 +112,7 @@
       <p class="status" id="save-status" role="status" aria-live="polite"></p>
       <div id="by5-cta" class="by5-cta" hidden>
         <button type="button" id="by5-cta-close" class="by5-close" aria-label="Hide this BY5 note">&times;</button>
-        <p><strong>Nice work.</strong> Run a service business? BY5 is free to start: scheduling, quotes, invoices and more.</p>
+        <p><strong>Nice work.</strong> <span id="by5-cta-text">Run a service business? BY5 is free to start: scheduling, quotes, invoices and more.</span></p>
         <p><a id="by5-cta-link" href="https://by5.app/register?plan=free&amp;utm_source=before-after-post&amp;utm_medium=free-app&amp;utm_campaign=free-tools&amp;utm_content=result" target="_blank" rel="noopener">Try BY5 free</a></p>
       </div>
       <!-- Sponsor slot: empty and hidden. To use it later, put a sponsor card or ad unit inside and set
@@ -168,11 +168,15 @@
           <label><input type="radio" name="arrangement" value="stack"> Top and bottom</label>
         </fieldset>
         <fieldset class="choice-row">
-          <legend>Picture size</legend>
-          <label><input type="radio" name="size" value="square" checked> Square 1080×1080</label>
-          <label><input type="radio" name="size" value="portrait"> Portrait 1080×1350</label>
+          <legend>Picture size (one tap per place you post)</legend>
+          <label><input type="radio" name="size" value="square" checked> Instagram square 1080×1080</label>
+          <label><input type="radio" name="size" value="portrait"> Instagram portrait 1080×1350</label>
+          <label><input type="radio" name="size" value="story"> Story or Reels 1080×1920</label>
+          <label><input type="radio" name="size" value="facebook"> Facebook 1200×630</label>
+          <label><input type="radio" name="size" value="google"> Google Business Profile 1200×900</label>
           <label><input type="radio" name="size" value="wide"> Wide 1600×1000</label>
         </fieldset>
+        <p class="muted">The download comes out at exactly this size. Tip: "Top and bottom" works best for Facebook's wide shape; "Side by side" for Stories.</p>
       </section>
 
       <section class="panel" aria-labelledby="text-title">
@@ -199,6 +203,28 @@
         <fieldset class="themes" id="themes">
           <legend class="visually-hidden">Color theme</legend>
         </fieldset>
+        <h3 class="sub">Your logo (optional)</h3>
+        <p class="muted">Add it once and it goes on every picture. It is shrunk to 256 pixels and saved only in this browser.</p>
+        <label class="field">Logo picture (PNG with a see-through background looks best)
+          <input type="file" id="logo-file" accept="image/png,image/jpeg,image/webp">
+        </label>
+        <div id="logo-controls" hidden>
+          <fieldset class="choice-row">
+            <legend>Logo corner</legend>
+            <label><input type="radio" name="logo-position" value="top-left"> Top left</label>
+            <label><input type="radio" name="logo-position" value="top-right" checked> Top right</label>
+            <label><input type="radio" name="logo-position" value="bottom-left"> Bottom left</label>
+            <label><input type="radio" name="logo-position" value="bottom-right"> Bottom right</label>
+          </fieldset>
+          <fieldset class="choice-row">
+            <legend>Logo size</legend>
+            <label><input type="radio" name="logo-size" value="small"> Small</label>
+            <label><input type="radio" name="logo-size" value="medium" checked> Medium</label>
+            <label><input type="radio" name="logo-size" value="large"> Large</label>
+          </fieldset>
+          <button type="button" id="logo-remove" class="secondary">Remove logo</button>
+        </div>
+        <p class="status" id="logo-status" role="status" aria-live="polite"></p>
         <label class="check"><input type="checkbox" id="show-credit" checked> Show small "Made free with Before &amp; After Post Maker · by5.app" line</label>
       </section>
 

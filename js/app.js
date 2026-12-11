@@ -2,8 +2,10 @@
 import {
   THEMES, DEFAULT_MODEL, normalizeModelId, dragOffset, photoPlacement, hitTest, scaleToFit,
   chooseShareMethod, chooseLinkShareMethod, shareCaption, photoErrorMessage,
+  SIZES, cleanSizeKey, isSafeLogoDataUrl, cleanLogoPosition, cleanLogoSize,
 } from './logic.js';
-import { drawCard, layoutFor, imageToJpegBase64, canvasThumb } from './render.js';
+import { drawCard, layoutFor, imageToJpegBase64, canvasThumb, shrinkLogo } from './render.js';
+import { applyBy5Cta } from './cta.js';
 import { writeCaptions } from './gemini.js';
 import { reportMailto } from './report-link.js';
 import { by5SignupLink } from './by5-link.js';
@@ -21,6 +23,7 @@ const KEY_STORE = 'bapm.apiKey';
 const MODEL_STORE = 'bapm.model';
 const PREFS_STORE = 'bapm.prefs';
 const BY5_HIDDEN_STORE = 'bapm.by5Hidden';
+const LOGO_STORE = 'bapm.logo';
 
 const $ = (id) => document.getElementById(id);
 const canvas = $('card');
@@ -37,9 +40,11 @@ const state = {
   beforeLabel: 'BEFORE',
   afterLabel: 'AFTER',
   showCredit: true,
+  logoPosition: 'top-right',
+  logoSize: 'medium',
   photos: { before: newPhoto(), after: newPhoto() },
 };
-const images = { before: null, after: null };
+const images = { before: null, after: null, logo: null };
 const objectUrls = { before: null, after: null };
 let activePhoto = 'before';
 
@@ -54,7 +59,7 @@ function load(key) {
   try { return localStorage.getItem(key); } catch { return null; }
 }
 
-const PREF_FIELDS = ['arrangement', 'size', 'theme', 'businessName', 'tagline', 'showLabels', 'beforeLabel', 'afterLabel', 'showCredit'];
+const PREF_FIELDS = ['arrangement', 'size', 'theme', 'businessName', 'tagline', 'showLabels', 'beforeLabel', 'afterLabel', 'showCredit', 'logoPosition', 'logoSize'];
 function savePrefs() {
   const prefs = {};
   for (const k of PREF_FIELDS) prefs[k] = state[k];
@@ -274,6 +279,44 @@ function buildThemePicker() {
   }
 }
 
+// ---------- logo ----------
+function useLogo(dataUrl) {
+  if (!isSafeLogoDataUrl(dataUrl)) { images.logo = null; $('logo-controls').hidden = true; render(); return; }
+  const img = new Image();
+  img.onload = () => { images.logo = img; $('logo-controls').hidden = false; render(); };
+  img.onerror = () => { images.logo = null; $('logo-controls').hidden = true; render(); };
+  img.src = dataUrl;
+}
+
+$('logo-file').addEventListener('change', (e) => {
+  const file = e.target.files && e.target.files[0];
+  e.target.value = '';
+  if (!file) return;
+  const url = URL.createObjectURL(file);
+  const img = new Image();
+  img.onload = () => {
+    URL.revokeObjectURL(url);
+    const data = shrinkLogo(img, scaleToFit);
+    if (!data) { setStatus('logo-status', 'That logo is too detailed to save. Try a simpler PNG or JPG.', true); return; }
+    store(LOGO_STORE, data);
+    useLogo(data);
+    setStatus('logo-status', load(LOGO_STORE) ? 'Logo added. It will be on every picture until you remove it.' : 'Logo added for now, but this browser would not save it for next time.');
+    track('feature_used', { feature: 'logo_added' });
+  };
+  img.onerror = () => {
+    URL.revokeObjectURL(url);
+    setStatus('logo-status', 'Could not open that picture. Please use a PNG, JPG or WebP.', true);
+  };
+  img.src = url;
+});
+
+$('logo-remove').addEventListener('click', () => {
+  store(LOGO_STORE, null);
+  useLogo('');
+  setStatus('logo-status', 'Logo removed.');
+  track('feature_used', { feature: 'logo_removed' });
+});
+
 // ---------- download / share ----------
 function setStatus(id, text, isError = false) {
   const el = $(id);
@@ -315,7 +358,7 @@ function downloadBlob(blob) {
 // look and job type; the embed parent gets layout and size. Never the photos or the picture.
 function pictureMade(how) {
   const look = { layout: state.arrangement, size: state.size, theme: state.theme };
-  trackResult({ kind: 'picture', layout: look.layout, size: look.size });
+  trackResult({ kind: 'picture', layout: look.layout, size: look.size, logo: Boolean(images.logo) });
   trackShare(how, { what: 'picture' });
   const jobType = $('job-type').value === 'other' ? $('job-other').value : $('job-type').value;
   sendToWebhook({ type: 'picture', action: how, ...look, job_type: jobType });
@@ -713,12 +756,21 @@ document.addEventListener('click', async (e) => {
 
 // ---------- start ----------
 loadPrefs();
-state.size = ['square', 'portrait', 'wide'].includes(state.size) ? state.size : 'square';
+state.size = cleanSizeKey(state.size);
+state.logoPosition = cleanLogoPosition(state.logoPosition);
+state.logoSize = cleanLogoSize(state.logoSize);
 state.arrangement = ['side', 'stack'].includes(state.arrangement) ? state.arrangement : 'side';
 if (!THEMES[state.theme]) state.theme = 'clean';
 buildThemePicker();
 bindRadio('arrangement', 'arrangement');
 bindRadio('size', 'size');
+bindRadio('logo-position', 'logoPosition');
+bindRadio('logo-size', 'logoSize');
+for (const r of document.querySelectorAll('input[name="size"]')) {
+  r.addEventListener('change', () => { if (r.checked && SIZES[r.value]) track('feature_used', { feature: `size_${r.value}` }); });
+}
+useLogo(load(LOGO_STORE));
+applyBy5Cta($('by5-cta-text'), CONFIG);
 bindRadio('theme', 'theme');
 bindText('business-name', 'businessName');
 bindText('tagline', 'tagline');

@@ -16,7 +16,7 @@ Before & After Post Maker
 Turn before and after job photos into a clean post, with optional AI captions.
 ```
 
-## Full description (1871/4000)
+## Full description (1935/4000)
 
 ```
 Show off your work. Before & After Post Maker turns two job photos into a polished card that's ready to post, in under a minute. Made for cleaning, detailing, landscaping, remodeling, pressure washing and any service business that posts job photos.
@@ -24,8 +24,8 @@ Show off your work. Before & After Post Maker turns two job photos into a polish
 HOW IT WORKS
 1. Pick or take a before photo and an after photo.
 2. Drag each photo to line it up, zoom, or fit the whole photo.
-3. Choose side by side or top and bottom, and a size: square (1080 x 1080), portrait (1080 x 1350) or wide (1600 x 1000).
-4. Add your business name, a short tagline and BEFORE / AFTER labels, and pick a color theme.
+3. Choose side by side or top and bottom, and a size made for where you post: Instagram square, Instagram portrait, Story or Reels, Facebook, Google Business Profile or wide.
+4. Add your business name, a short tagline, BEFORE / AFTER labels and your logo, and pick a color theme.
 5. Download the picture or share it straight to your social apps.
 
 OPTIONAL AI CAPTIONS

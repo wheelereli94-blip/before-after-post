@@ -2,11 +2,71 @@
 
 export const DEFAULT_MODEL = 'gemini-3.1-flash-lite';
 
+// One-tap sizes. The picture is exported at exactly this size.
+// Sources checked December 2026:
+// - Instagram square 1080x1080, portrait 1080x1350 (4:5), Stories/Reels 1080x1920 (9:16) and Facebook
+//   landscape/link image 1200x630: Buffer, "Social Media Image Sizes in 2026"
+//   (https://www.buffer.com/library/social-media-image-sizes, May 2026).
+// - Google Business Profile post image 1200x900 (4:3): Semrush, "Google Business Profile Photo Size"
+//   (https://www.semrush.com/blog/google-business-profile-photo-size/, July 2025). Google's own photo
+//   guidelines (https://support.google.com/business/answer/6123536) ask for JPG or PNG, 10 KB to 5 MB,
+//   at least 250x250 and recommend 720x720, which 1200x900 meets.
+// The keys square, portrait and wide are kept so saved settings and recent posts still work.
 export const SIZES = {
-  wide: { width: 1600, height: 1000, name: 'Wide (1600×1000)' },
-  square: { width: 1080, height: 1080, name: 'Square (1080×1080)' },
-  portrait: { width: 1080, height: 1350, name: 'Portrait (1080×1350)' },
+  square: { width: 1080, height: 1080, name: 'Instagram square (1080×1080)', short: 'Instagram square' },
+  portrait: { width: 1080, height: 1350, name: 'Instagram portrait (1080×1350)', short: 'Instagram portrait' },
+  story: { width: 1080, height: 1920, name: 'Story or Reels (1080×1920)', short: 'Story / Reels' },
+  facebook: { width: 1200, height: 630, name: 'Facebook (1200×630)', short: 'Facebook' },
+  google: { width: 1200, height: 900, name: 'Google Business Profile (1200×900)', short: 'Google Business' },
+  wide: { width: 1600, height: 1000, name: 'Wide (1600×1000)', short: 'Wide' },
 };
+
+/** A saved size key, or 'square' when it is unknown. */
+export function cleanSizeKey(key) {
+  return typeof key === 'string' && Object.prototype.hasOwnProperty.call(SIZES, key) ? key : 'square';
+}
+
+// ---------- your logo ----------
+// Uploaded once, shrunk to at most 256px, kept in this browser as a small data URL.
+
+export const LOGO_MAX_SIDE = 256;
+export const LOGO_MAX_CHARS = 400_000;
+export const LOGO_POSITIONS = ['top-left', 'top-right', 'bottom-left', 'bottom-right'];
+export const LOGO_SIZES = { small: 0.1, medium: 0.15, large: 0.22 };
+const LOGO_DATA_URL = /^data:image\/(png|jpeg|webp);base64,[A-Za-z0-9+/=]+$/;
+
+/** True for a stored logo we are willing to draw: a png/jpeg/webp data URL of sane length. */
+export function isSafeLogoDataUrl(value) {
+  return typeof value === 'string' && value.length <= LOGO_MAX_CHARS && LOGO_DATA_URL.test(value);
+}
+
+export function cleanLogoPosition(p) {
+  return LOGO_POSITIONS.includes(p) ? p : 'top-right';
+}
+
+export function cleanLogoSize(s) {
+  return Object.prototype.hasOwnProperty.call(LOGO_SIZES, s) ? s : 'medium';
+}
+
+/**
+ * Where the logo goes on the card: a corner, inside the padding, above the credit line.
+ * Its longest side is LOGO_SIZES[size] x the card's short side. Returns whole pixels.
+ */
+export function logoBox(layout, imgW, imgH, { position = 'top-right', size = 'medium' } = {}) {
+  const w0 = Number(imgW);
+  const h0 = Number(imgH);
+  if (!layout || !(w0 > 0) || !(h0 > 0)) return null;
+  const side = Math.round(layout.unit * LOGO_SIZES[cleanLogoSize(size)]);
+  const scale = side / Math.max(w0, h0);
+  const w = Math.max(1, Math.round(w0 * scale));
+  const h = Math.max(1, Math.round(h0 * scale));
+  const pos = cleanLogoPosition(position);
+  const inset = layout.pad + Math.round(layout.unit * 0.02);
+  const bottomEdge = layout.credit ? layout.credit.y : layout.height - layout.pad;
+  const x = pos.endsWith('left') ? inset : layout.width - inset - w;
+  const y = pos.startsWith('top') ? inset : bottomEdge - Math.round(layout.unit * 0.02) - h;
+  return { x, y, w, h };
+}
 
 export const ARRANGEMENTS = ['side', 'stack'];
 
