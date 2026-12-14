@@ -2,20 +2,104 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Before &amp; After Post Maker</title>
-  <meta name="description" content="Drop in before and after photos and get a clean side-by-side card plus captions for Google Business, Facebook and Instagram. Free, works in your browser.">
-  <meta name="theme-color" content="#2563eb">
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='15' height='32' rx='4' fill='%239ca3af'/%3E%3Crect x='17' width='15' height='32' rx='4' fill='%232563eb'/%3E%3C/svg%3E">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Before &amp; After Photo Post Maker, Free | BY5</title>
+  <meta name="description" content="Free before and after photo maker for service businesses. Make a side-by-side post and AI captions for Google, Facebook and Instagram. By BY5.">
+  <meta name="theme-color" content="#FDFBF7" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#171614" media="(prefers-color-scheme: dark)">
+  <meta name="color-scheme" content="light dark">
+  <link rel="canonical" href="https://wheelereli94-blip.github.io/before-after-post/">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+  <link rel="icon" href="icons/icon-192.png" type="image/png" sizes="192x192">
+  <link rel="apple-touch-icon" href="icons/icon-192.png">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Before/After">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+
+  <!-- Link previews (Facebook, iMessage, LinkedIn, X and others) -->
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Before &amp; After Post Maker">
+  <meta property="og:title" content="Before &amp; After Post Maker">
+  <meta property="og:description" content="Turn before and after job photos into a clean post in seconds, plus captions for Google, Facebook and Instagram. Free, works on your phone.">
+  <meta property="og:url" content="https://wheelereli94-blip.github.io/before-after-post/">
+  <meta property="og:image" content="https://wheelereli94-blip.github.io/before-after-post/og-image.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="A before and after photo card next to the words Before and After Post Maker">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Before &amp; After Post Maker">
+  <meta name="twitter:description" content="Turn before and after job photos into a clean post in seconds. Free, works on your phone.">
+  <meta name="twitter:image" content="https://wheelereli94-blip.github.io/before-after-post/og-image.png">
+  <meta name="twitter:image:alt" content="A before and after photo card next to the words Before and After Post Maker">
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "SoftwareApplication",
+    "name": "Before & After Post Maker",
+    "description": "Free web and Android app that turns before and after job photos into a clean side-by-side or stacked post sized for Instagram, Stories, Facebook or a Google Business Profile, with your logo if you like and optional AI captions for Google Business, Facebook and Instagram using your own Gemini key. Photos stay on your device.",
+    "url": "https://wheelereli94-blip.github.io/before-after-post/",
+    "applicationCategory": "BusinessApplication",
+    "operatingSystem": "Web, Android",
+    "image": "https://wheelereli94-blip.github.io/before-after-post/og-image.png",
+    "isAccessibleForFree": true,
+    "offers": {
+      "@type": "Offer",
+      "price": "0",
+      "priceCurrency": "USD"
+    },
+    "publisher": {
+      "@type": "Organization",
+      "name": "BY5",
+      "url": "https://by5.app/"
+    }
+  }
+  </script>
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    "mainEntity": [
+      {
+        "@type": "Question",
+        "name": "Is Before & After Post Maker free?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Yes. Making and downloading pictures is free with no account. AI captions use your own free Google Gemini key."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "Where is my data stored?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Your photos stay on your device. They go to Google only if you ask for captions, using your own key. Anonymous usage stats, with no photos or words, help BY5 improve the app, and you can turn them off in Settings."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "Do I need an account?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "No. There is no sign-up and no login. Open the page and drop in your photos."
+        }
+      }
+    ]
+  }
+  </script>
+  <link rel="preload" href="styles.css" as="style">
   <link rel="stylesheet" href="styles.css">
+  <script src="js/embed-early.js"></script>
 </head>
 <body>
-  <header class="site-header">
+  <header class="site-header" data-chrome>
     <h1>Before &amp; After Post Maker</h1>
     <p class="lead">Drop in your before and after photos. Get a clean card to post, plus captions if you want them. Free, and your photos stay on your device.</p>
   </header>
 
   <main class="layout">
+    <noscript><p class="status">Before &amp; After Post Maker needs JavaScript turned on. It is a free tool that turns two job photos into a before and after picture for Google Business, Facebook and Instagram.</p></noscript>
     <section class="preview" aria-labelledby="preview-title">
       <h2 id="preview-title" class="visually-hidden">Preview</h2>
       <div class="canvas-wrap">
@@ -27,6 +111,14 @@
         <button type="button" id="share" hidden>Share</button>
       </div>
       <p class="status" id="save-status" role="status" aria-live="polite"></p>
+      <div id="by5-cta" class="by5-cta" hidden>
+        <button type="button" id="by5-cta-close" class="by5-close" aria-label="Hide this BY5 note">&times;</button>
+        <p><strong>Nice work.</strong> <span id="by5-cta-text">Run a service business? BY5 is free to start: scheduling, quotes, invoices and more.</span></p>
+        <p><a id="by5-cta-link" href="https://by5.app/register?plan=free&amp;utm_source=before-after-post&amp;utm_medium=free-app&amp;utm_campaign=free-tools&amp;utm_content=result" target="_blank" rel="noopener">Try BY5 free</a></p>
+      </div>
+      <!-- Sponsor slot: empty and hidden. To use it later, put a sponsor card or ad unit inside and set
+           ads.enabled to true in js/config.js (update privacy.html and Play Data safety first). -->
+      <aside id="sponsor-slot" class="sponsor-slot" data-slot="below-results" aria-label="Sponsored" hidden></aside>
     </section>
 
     <div class="controls">
@@ -65,6 +157,7 @@
             <button type="button" class="link-button" data-reset="after">Re-center</button>
           </fieldset>
         </div>
+        <p class="status" id="photo-status" role="status" aria-live="polite"></p>
         <button type="button" id="swap" class="secondary">Swap before and after</button>
       </section>
 
@@ -76,11 +169,15 @@
           <label><input type="radio" name="arrangement" value="stack"> Top and bottom</label>
         </fieldset>
         <fieldset class="choice-row">
-          <legend>Picture size</legend>
-          <label><input type="radio" name="size" value="square" checked> Square 1080×1080</label>
-          <label><input type="radio" name="size" value="portrait"> Portrait 1080×1350</label>
+          <legend>Picture size (one tap per place you post)</legend>
+          <label><input type="radio" name="size" value="square" checked> Instagram square 1080×1080</label>
+          <label><input type="radio" name="size" value="portrait"> Instagram portrait 1080×1350</label>
+          <label><input type="radio" name="size" value="story"> Story or Reels 1080×1920</label>
+          <label><input type="radio" name="size" value="facebook"> Facebook 1200×630</label>
+          <label><input type="radio" name="size" value="google"> Google Business Profile 1200×900</label>
           <label><input type="radio" name="size" value="wide"> Wide 1600×1000</label>
         </fieldset>
+        <p class="muted">The download comes out at exactly this size. Tip: "Top and bottom" works best for Facebook's wide shape; "Side by side" for Stories.</p>
       </section>
 
       <section class="panel" aria-labelledby="text-title">
@@ -107,7 +204,29 @@
         <fieldset class="themes" id="themes">
           <legend class="visually-hidden">Color theme</legend>
         </fieldset>
-        <label class="check"><input type="checkbox" id="show-credit" checked> Show small "Made free with Before &amp; After Post Maker" line</label>
+        <h3 class="sub">Your logo (optional)</h3>
+        <p class="muted">Add it once and it goes on every picture. It is shrunk to 256 pixels and saved only in this browser.</p>
+        <label class="field">Logo picture (PNG with a see-through background looks best)
+          <input type="file" id="logo-file" accept="image/png,image/jpeg,image/webp">
+        </label>
+        <div id="logo-controls" hidden>
+          <fieldset class="choice-row">
+            <legend>Logo corner</legend>
+            <label><input type="radio" name="logo-position" value="top-left"> Top left</label>
+            <label><input type="radio" name="logo-position" value="top-right" checked> Top right</label>
+            <label><input type="radio" name="logo-position" value="bottom-left"> Bottom left</label>
+            <label><input type="radio" name="logo-position" value="bottom-right"> Bottom right</label>
+          </fieldset>
+          <fieldset class="choice-row">
+            <legend>Logo size</legend>
+            <label><input type="radio" name="logo-size" value="small"> Small</label>
+            <label><input type="radio" name="logo-size" value="medium" checked> Medium</label>
+            <label><input type="radio" name="logo-size" value="large"> Large</label>
+          </fieldset>
+          <button type="button" id="logo-remove" class="secondary">Remove logo</button>
+        </div>
+        <p class="status" id="logo-status" role="status" aria-live="polite"></p>
+        <label class="check"><input type="checkbox" id="show-credit" checked> Show small "Made free with Before &amp; After Post Maker, by5.app" line</label>
       </section>
 
       <section class="panel" aria-labelledby="captions-title">
@@ -167,14 +286,16 @@
             <textarea id="cap-instagram" rows="5"></textarea>
             <button type="button" class="secondary" data-copy="cap-instagram">Copy</button>
           </div>
+          <p class="report-row"><a id="report-captions" class="report-link" href="mailto:info@by5.app">Report this result</a></p>
         </div>
 
         <details class="settings" id="settings">
-          <summary>Settings (AI key and model)</summary>
+          <summary>Settings (AI key, usage stats, webhook)</summary>
           <label class="field">Your Google AI key
             <input type="password" id="api-key" autocomplete="off" spellcheck="false" placeholder="Paste your key here">
           </label>
           <p class="muted small"><a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener noreferrer">Get a free key</a>. It is saved only in this browser. On the free tier Google may use what you send to improve its products, so don't send anything you're not okay with.</p>
+          <p><button type="button" class="secondary" data-keyhelp hidden>Show me how, step by step</button></p>
           <label class="field">Model
             <input type="text" id="model" autocomplete="off" spellcheck="false">
           </label>
@@ -183,15 +304,59 @@
             <button type="button" id="forget-key" class="link-button">Remove my key</button>
           </div>
           <p class="status" id="settings-status" role="status" aria-live="polite"></p>
+          <div class="extras" id="extras">
+            <h3>Usage stats</h3>
+            <label class="extras-check"><input type="checkbox" id="stats-toggle" checked> Share anonymous usage stats</label>
+            <p class="muted small">Helps BY5 see which features get used and fix errors. It sends a random ID made on this device and things like "a result was made", never your files, photos, words, results or key. <a href="privacy.html#usage-statistics">What is sent</a></p>
+            <p class="muted small" id="stats-gpc" hidden>Your browser sends Global Privacy Control, so usage stats are off.</p>
+            <p class="muted small" id="stats-id-row" hidden>Your random stats ID: <code id="stats-id"></code>. Email it to info@by5.app to have its events deleted.</p>
+            <div class="extras-row">
+              <button type="button" id="stats-forget" class="secondary">Reset my stats ID</button>
+            </div>
+            <p class="muted small" id="stats-id-msg" role="status" aria-live="polite"></p>
+            <h3>Send results to my webhook</h3>
+            <label for="webhook-url">Webhook address (optional, https only)</label>
+            <input id="webhook-url" type="url" inputmode="url" autocomplete="off" spellcheck="false" autocapitalize="off" placeholder="https://hooks.example.com/...">
+            <p class="muted small">After each result, the app sends it as JSON to this address, so you can connect it to a spreadsheet, a CRM or an automation tool. The data goes to the address you enter, not to BY5. Your key, files and photos are never sent.</p>
+            <div class="extras-row">
+              <button type="button" id="webhook-save" class="primary">Save</button>
+              <button type="button" id="webhook-test" class="secondary">Send test</button>
+              <button type="button" id="webhook-remove" class="secondary">Remove</button>
+            </div>
+            <p class="muted small" id="webhook-msg" role="status" aria-live="polite"></p>
+          </div>
         </details>
+      </section>
+
+      <section class="panel" id="history-panel" aria-labelledby="history-title" hidden>
+        <h2 id="history-title">Your recent posts</h2>
+        <p class="muted small">Kept only on this device when you save, share or write captions: a small preview and the words, not your photos.</p>
+        <ul class="history-list" id="history-list"></ul>
+        <p class="status" id="history-status" role="status" aria-live="polite"></p>
+        <button type="button" id="history-clear" class="link-button">Clear all</button>
       </section>
     </div>
   </main>
 
-  <footer class="site-footer">
-    <p>Your photos never leave your device. They are only sent to Google if you ask for captions, using your own key.</p>
-    <!-- CREDIT LINE PLACEHOLDER: add a "made by" credit line here later. -->
+  <section class="about-tool page-width" id="about" data-chrome aria-labelledby="about-title">
+    <h2 id="about-title">What this does</h2>
+    <p>Before &amp; After Post Maker turns two job photos into a clean before and after picture for Google Business, Facebook and Instagram. Pick side by side or top and bottom, a size, colors and your business name, then download or share it.</p>
+    <p>Want captions? Add your own free Gemini key and it writes one for each site. Your photos stay on your device. No account needed.</p>
+    <p>Part of BY5's free tools. <a href="https://by5.app/?utm_source=before-after-post&amp;utm_medium=free-app&amp;utm_campaign=free-tools&amp;utm_content=about" target="_blank" rel="noopener">See BY5</a>, <a href="embed.html">Embed it on your site</a>, <a href="privacy.html">Privacy</a></p>
+  </section>
+
+  <footer class="site-footer" data-chrome>
+    <p>Your photos never leave your device. They are only sent to Google if you ask for captions, using your own key. Anonymous usage stats (no photos or words) can be turned off in Settings.</p>
+    <div class="footer-row">
+      <button type="button" id="tell-friend" class="secondary">Tell a friend about this app</button>
+      <a href="https://by5.app/?utm_source=before-after-post&amp;utm_medium=free-app&amp;utm_campaign=free-tools&amp;utm_content=footer" target="_blank" rel="noopener">Made with BY5</a>
+      <a href="privacy.html">Privacy policy</a>
+    </div>
+    <p class="by5-foot">Run a service business? <a href="https://by5.app/register?plan=free&amp;utm_source=before-after-post&amp;utm_medium=free-app&amp;utm_campaign=free-tools&amp;utm_content=footer" target="_blank" rel="noopener">BY5 is free to start</a>: scheduling, quotes, invoices and more.</p>
+    <p class="status" id="friend-status" role="status" aria-live="polite"></p>
   </footer>
+
+  <p id="powered-by" class="powered-by" hidden><a href="https://by5.app/?utm_source=before-after-post&amp;utm_medium=embed&amp;utm_campaign=free-tools&amp;utm_content=embed" target="_blank" rel="noopener">Powered by BY5</a>, free tools for local businesses</p>
 
   <script type="module" src="js/app.js"></script>
 </body>

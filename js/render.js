@@ -1,8 +1,8 @@
 // Draws the card on a canvas. Uses the pure math from logic.js.
-import { SIZES, THEMES, computeLayout, photoPlacement, fitText } from './logic.js';
+import { SIZES, THEMES, computeLayout, photoPlacement, fitText, logoBox, LOGO_MAX_SIDE, LOGO_MAX_CHARS } from './logic.js';
 
 const FONT = 'system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif';
-export const CREDIT_TEXT = 'Made free with Before & After Post Maker';
+export const CREDIT_TEXT = 'Made free with Before & After Post Maker, by5.app';
 
 function roundRectPath(ctx, x, y, w, h, r) {
   const rr = Math.max(0, Math.min(r, w / 2, h / 2));
@@ -97,6 +97,19 @@ export function drawCard(canvas, state, images) {
     }
   }
 
+  // Optional logo in a corner (images.logo is set only when the visitor added one).
+  if (images.logo && images.logo.naturalWidth) {
+    const b = logoBox(layout, images.logo.naturalWidth, images.logo.naturalHeight, { position: state.logoPosition, size: state.logoSize });
+    if (b) {
+      ctx.save();
+      ctx.shadowColor = 'rgba(0,0,0,0.25)';
+      ctx.shadowBlur = Math.round(unit * 0.008);
+      ctx.imageSmoothingQuality = 'high';
+      ctx.drawImage(images.logo, b.x, b.y, b.w, b.h);
+      ctx.restore();
+    }
+  }
+
   if (layout.credit) {
     drawCenteredText(ctx, CREDIT_TEXT, layout.credit, {
       weight: 400, startSize: Math.round(unit * 0.022), minSize: Math.round(unit * 0.016), color: theme.muted,
@@ -140,4 +153,35 @@ export function imageToJpegBase64(img, maxSide, scaleToFit) {
   ctx.fillRect(0, 0, width, height);
   ctx.drawImage(img, 0, 0, width, height);
   return c.toDataURL('image/jpeg', 0.85).split(',')[1];
+}
+
+/** Small JPEG data URL of the finished card, for the on-device history list. */
+export function canvasThumb(source, maxSide, scaleToFit, quality = 0.72) {
+  const { width, height } = scaleToFit(source.width, source.height, maxSide);
+  const c = document.createElement('canvas');
+  c.width = width;
+  c.height = height;
+  const ctx = c.getContext('2d');
+  ctx.imageSmoothingQuality = 'high';
+  ctx.drawImage(source, 0, 0, width, height);
+  return c.toDataURL('image/jpeg', quality);
+}
+
+/**
+ * Shrink an uploaded logo to at most 256px on its longest side and return a data URL.
+ * PNG keeps transparency; if that is still too big, a WebP or JPEG is used. Returns '' if it can't fit.
+ */
+export function shrinkLogo(img, scaleToFit) {
+  const { width, height } = scaleToFit(img.naturalWidth, img.naturalHeight, LOGO_MAX_SIDE);
+  const c = document.createElement('canvas');
+  c.width = width;
+  c.height = height;
+  const ctx = c.getContext('2d');
+  ctx.imageSmoothingQuality = 'high';
+  ctx.drawImage(img, 0, 0, width, height);
+  for (const [type, q] of [['image/png'], ['image/webp', 0.9], ['image/jpeg', 0.85]]) {
+    const url = c.toDataURL(type, q);
+    if (url.startsWith(`data:${type}`) && url.length <= LOGO_MAX_CHARS) return url;
+  }
+  return '';
 }

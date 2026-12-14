@@ -1,11 +1,29 @@
 // Wires the page together: inputs -> state -> canvas.
-import { THEMES, DEFAULT_MODEL, normalizeModelId, dragOffset, photoPlacement, hitTest, scaleToFit } from './logic.js';
-import { drawCard, layoutFor, imageToJpegBase64 } from './render.js';
+import {
+  THEMES, DEFAULT_MODEL, normalizeModelId, dragOffset, photoPlacement, hitTest, scaleToFit,
+  chooseShareMethod, chooseLinkShareMethod, shareCaption, photoErrorMessage,
+  SIZES, cleanSizeKey, isSafeLogoDataUrl, cleanLogoPosition, cleanLogoSize,
+} from './logic.js';
+import { drawCard, layoutFor, imageToJpegBase64, canvasThumb, shrinkLogo } from './render.js';
+import { applyBy5Cta } from './cta.js';
 import { writeCaptions } from './gemini.js';
+import { reportMailto } from './report-link.js';
+import { by5SignupLink } from './by5-link.js';
+import {
+  HISTORY_STORE, parseHistory, upsertEntry, removeEntry, fitToBudget, newEntryId, describeWhen, hasCaptions,
+} from './history.js';
+import { CONFIG } from './config.js';
+import { track, trackResult, trackShare } from './track.js';
+import { errorCategory } from './errors.js';
+import { referralUrl } from './referral.js';
+import { setupEmbed, postEmbedResult } from './embed.js';
+import { setupExtras, sendToWebhook, trackKeySaved } from './extras.js';
 
 const KEY_STORE = 'bapm.apiKey';
 const MODEL_STORE = 'bapm.model';
 const PREFS_STORE = 'bapm.prefs';
+const BY5_HIDDEN_STORE = 'bapm.by5Hidden';
+const LOGO_STORE = 'bapm.logo';
 
 const $ = (id) => document.getElementById(id);
 const canvas = $('card');
@@ -22,9 +40,11 @@ const state = {
   beforeLabel: 'BEFORE',
   afterLabel: 'AFTER',
   showCredit: true,
+  logoPosition: 'top-right',
+  logoSize: 'medium',
   photos: { before: newPhoto(), after: newPhoto() },
 };
-const images = { before: null, after: null };
+const images = { before: null, after: null, logo: null };
 const objectUrls = { before: null, after: null };
 let activePhoto = 'before';
 
@@ -39,7 +59,7 @@ function load(key) {
   try { return localStorage.getItem(key); } catch { return null; }
 }
 
-const PREF_FIELDS = ['arrangement', 'size', 'theme', 'businessName', 'tagline', 'showLabels', 'beforeLabel', 'afterLabel', 'showCredit'];
+const PREF_FIELDS = ['arrangement', 'size', 'theme', 'businessName', 'tagline', 'showLabels', 'beforeLabel', 'afterLabel', 'showCredit', 'logoPosition', 'logoSize'];
 function savePrefs() {
   const prefs = {};
   for (const k of PREF_FIELDS) prefs[k] = state[k];
@@ -55,6 +75,7 @@ function loadPrefs() {
 // ---------- drawing ----------
 let frame = 0;
 function render() {
+  invalidateShareBlob();
   if (frame) return;
   frame = requestAnimationFrame(() => {
     frame = 0;
@@ -75,7 +96,7 @@ function changed() {
 function loadFile(which, file) {
   if (!file) return;
   if (!file.type.startsWith('image/') && file.type !== '') {
-    setStatus('save-status', 'That file is not a picture.');
+    setStatus('photo-status', 'That file is not a picture. Please pick a photo.', true);
     return;
   }
   const url = URL.createObjectURL(file);
@@ -87,12 +108,16 @@ function loadFile(which, file) {
     state.photos[which] = { ...newPhoto(), mode: state.photos[which].mode };
     syncPhotoControls(which);
     activePhoto = which;
+    currentEntryId = null; // new photo, new post in the recent posts list
+    setStatus('photo-status', '');
     setStatus('save-status', '');
     render();
   };
   img.onerror = () => {
     URL.revokeObjectURL(url);
-    setStatus('save-status', 'Could not open that picture. Try a JPG or PNG.');
+    const msg = photoErrorMessage(file);
+    setStatus('photo-status', msg, true);
+    setStatus('save-status', msg, true);
   };
   img.src = url;
 }
@@ -254,6 +279,44 @@ function buildThemePicker() {
   }
 }
 
+// ---------- logo ----------
+function useLogo(dataUrl) {
+  if (!isSafeLogoDataUrl(dataUrl)) { images.logo = null; $('logo-controls').hidden = true; render(); return; }
+  const img = new Image();
+  img.onload = () => { images.logo = img; $('logo-controls').hidden = false; render(); };
+  img.onerror = () => { images.logo = null; $('logo-controls').hidden = true; render(); };
+  img.src = dataUrl;
+}
+
+$('logo-file').addEventListener('change', (e) => {
+  const file = e.target.files && e.target.files[0];
+  e.target.value = '';
+  if (!file) return;
+  const url = URL.createObjectURL(file);
+  const img = new Image();
+  img.onload = () => {
+    URL.revokeObjectURL(url);
+    const data = shrinkLogo(img, scaleToFit);
+    if (!data) { setStatus('logo-status', 'That logo is too detailed to save. Try a simpler PNG or JPG.', true); return; }
+    store(LOGO_STORE, data);
+    useLogo(data);
+    setStatus('logo-status', load(LOGO_STORE) ? 'Logo added. It will be on every picture until you remove it.' : 'Logo added for now, but this browser would not save it for next time.');
+    track('feature_used', { feature: 'logo_added' });
+  };
+  img.onerror = () => {
+    URL.revokeObjectURL(url);
+    setStatus('logo-status', 'Could not open that picture. Please use a PNG, JPG or WebP.', true);
+  };
+  img.src = url;
+});
+
+$('logo-remove').addEventListener('click', () => {
+  store(LOGO_STORE, null);
+  useLogo('');
+  setStatus('logo-status', 'Logo removed.');
+  track('feature_used', { feature: 'logo_removed' });
+});
+
 // ---------- download / share ----------
 function setStatus(id, text, isError = false) {
   const el = $(id);
@@ -280,18 +343,36 @@ function needPhotos() {
   return true;
 }
 
+function downloadBlob(blob) {
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = fileName();
+  document.body.append(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 10000);
+}
+
+// Stats get only the layout and size; the visitor's own webhook (if set) gets a note with the
+// look and job type; the embed parent gets layout and size. Never the photos or the picture.
+function pictureMade(how) {
+  const look = { layout: state.arrangement, size: state.size, theme: state.theme };
+  trackResult({ kind: 'picture', layout: look.layout, size: look.size, logo: Boolean(images.logo) });
+  trackShare(how, { what: 'picture' });
+  const jobType = $('job-type').value === 'other' ? $('job-other').value : $('job-type').value;
+  sendToWebhook({ type: 'picture', action: how, ...look, job_type: jobType });
+  postEmbedResult({ kind: 'picture', layout: look.layout, size: look.size });
+}
+
 $('download').addEventListener('click', async () => {
   if (needPhotos()) return;
   try {
     const blob = await cardBlob();
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = fileName();
-    document.body.append(a);
-    a.click();
-    a.remove();
-    setTimeout(() => URL.revokeObjectURL(url), 10000);
+    downloadBlob(blob);
+    recordHistory();
+    showBy5Cta();
+    pictureMade('downloaded');
     setStatus('save-status', 'Saved. Check your downloads.');
   } catch {
     setStatus('save-status', 'Could not make the picture. Please try again.', true);
@@ -307,23 +388,258 @@ function canShareFiles() {
   }
 }
 
-if (canShareFiles()) {
-  $('share').hidden = false;
-  $('share').addEventListener('click', async () => {
-    if (needPhotos()) return;
-    try {
-      const blob = await cardBlob();
-      const file = new File([blob], fileName(), { type: 'image/png' });
-      const data = { files: [file] };
-      if (!navigator.canShare(data)) throw new Error('cannot share');
-      await navigator.share(data);
-      setStatus('save-status', '');
-    } catch (err) {
-      if (err && err.name === 'AbortError') return;
-      setStatus('save-status', 'Sharing did not work here. Use Download instead.', true);
-    }
+// The picture is made ahead of time, when the card stops changing, so the Share tap can open the
+// share sheet straight away. iPhone Safari refuses to share if the tap waited on slow work first.
+let readyBlob = null;
+let blobVersion = 0;
+let blobTimer = 0;
+function invalidateShareBlob() {
+  blobVersion += 1;
+  readyBlob = null;
+  clearTimeout(blobTimer);
+  if (shareMethod !== 'files' || !images.before || !images.after) return;
+  const v = blobVersion;
+  blobTimer = setTimeout(() => {
+    drawCard(canvas, state, images);
+    canvas.toBlob((b) => { if (b && v === blobVersion) readyBlob = b; }, 'image/png');
+  }, 400);
+}
+
+function currentCaptions() {
+  if ($('caption-results').hidden) return {};
+  return { google: $('cap-google').value, facebook: $('cap-facebook').value, instagram: $('cap-instagram').value };
+}
+
+function copyCaptionQuietly(caption) {
+  if (!caption) return Promise.resolve(false);
+  try {
+    return navigator.clipboard.writeText(caption).then(() => true, () => false);
+  } catch {
+    return Promise.resolve(false);
+  }
+}
+
+async function saveAndCopy(blobPromise, caption, lead = 'Picture saved.') {
+  try {
+    const blob = await blobPromise;
+    downloadBlob(blob);
+    recordHistory();
+    showBy5Cta();
+    pictureMade('downloaded');
+    const copied = caption ? await copyText(caption) : false;
+    setStatus('save-status', copied ? `${lead} Caption copied too, paste it into your post.` : `${lead} Check your downloads.`);
+  } catch {
+    setStatus('save-status', 'Could not make the picture. Please try again.', true);
+  }
+}
+
+// Must be called straight from the tap (no waiting first) for the share sheet to open on iPhone.
+function shareFiles(blob, caption) {
+  const file = new File([blob], fileName(), { type: 'image/png' });
+  const data = { files: [file] };
+  if (!navigator.canShare(data)) {
+    saveAndCopy(Promise.resolve(blob), caption, 'Sharing is not available here, so the picture was saved.');
+    return;
+  }
+  // Copy first: most apps drop text that comes with a picture, so the caption goes to the clipboard.
+  const copied = copyCaptionQuietly(caption);
+  navigator.share(data).then(async () => {
+    recordHistory();
+    showBy5Cta();
+    pictureMade('shared');
+    setStatus('save-status', (await copied) ? 'Shared. Your caption is copied, paste it into the post.' : 'Shared.');
+  }).catch((err) => {
+    if (err && err.name === 'AbortError') return;
+    saveAndCopy(Promise.resolve(blob), caption, 'Sharing was blocked, so the picture was saved instead.');
   });
 }
+
+const shareMethod = chooseShareMethod({ canShareFiles: canShareFiles() });
+if (shareMethod === 'download') {
+  $('share').textContent = 'Save picture + copy caption';
+}
+$('share').hidden = false;
+$('share').addEventListener('click', () => {
+  if (needPhotos()) return;
+  const caption = shareCaption(currentCaptions());
+  if (shareMethod === 'files') {
+    if (readyBlob) {
+      shareFiles(readyBlob, caption);
+      return;
+    }
+    // Picture not ready yet (the card just changed). Make it now; if the phone then refuses
+    // to share after the wait, shareFiles falls back to saving the picture.
+    setStatus('save-status', 'Getting your picture ready…');
+    cardBlob().then((b) => { setStatus('save-status', ''); shareFiles(b, caption); })
+      .catch(() => setStatus('save-status', 'Could not make the picture. Please try again.', true));
+    return;
+  }
+  saveAndCopy(cardBlob(), caption);
+});
+
+// ---------- BY5 note after a picture or captions are made (can be hidden for good) ----------
+$('by5-cta-link').href = by5SignupLink('before-after-post', 'result');
+function showBy5Cta() {
+  if (load(BY5_HIDDEN_STORE) !== '1') $('by5-cta').hidden = false;
+}
+$('by5-cta-close').addEventListener('click', () => {
+  store(BY5_HIDDEN_STORE, '1');
+  $('by5-cta').hidden = true;
+});
+
+// ---------- tell a friend (shares the app link) ----------
+const appUrl = referralUrl(CONFIG.url, CONFIG.app);
+$('tell-friend').addEventListener('click', async () => {
+  const method = chooseLinkShareMethod({ canShare: Boolean(navigator.share), canCopy: Boolean(navigator.clipboard) });
+  if (method === 'share') {
+    try {
+      await navigator.share({ title: document.title, text: 'Free tool that turns before and after job photos into a post:', url: appUrl });
+      trackShare('shared', { what: 'app_link' });
+      return;
+    } catch (err) {
+      if (err && err.name === 'AbortError') return;
+    }
+  }
+  const ok = method !== 'show' && await copyText(appUrl);
+  if (ok) trackShare('copied', { what: 'app_link' });
+  setStatus('friend-status', ok ? 'Link copied. Paste it to a friend.' : `Send this link: ${appUrl}`);
+});
+
+// ---------- recent posts (on this device only) ----------
+let currentEntryId = null;
+let recentPosts = parseHistory(load(HISTORY_STORE));
+
+function saveHistory(list) {
+  let out = fitToBudget(list);
+  for (;;) {
+    try {
+      if (out.length) localStorage.setItem(HISTORY_STORE, JSON.stringify(out));
+      else localStorage.removeItem(HISTORY_STORE);
+      break;
+    } catch {
+      if (!out.length) break;
+      out = out.slice(0, -1); // storage full: drop the oldest and try again
+    }
+  }
+  recentPosts = out;
+  renderHistory();
+}
+
+function recordHistory() {
+  if (!images.before || !images.after) return;
+  if (!currentEntryId) currentEntryId = newEntryId();
+  let thumb = '';
+  try {
+    drawCard(canvas, state, images);
+    thumb = canvasThumb(canvas, 360, scaleToFit);
+  } catch { thumb = ''; }
+  const jobType = $('job-type').value === 'other' ? $('job-other').value : $('job-type').value;
+  saveHistory(upsertEntry(recentPosts, {
+    id: currentEntryId,
+    createdAt: Date.now(),
+    thumb,
+    businessName: state.businessName,
+    tagline: state.tagline,
+    jobType,
+    town: $('town').value,
+    captions: currentCaptions(),
+    look: { size: state.size, arrangement: state.arrangement, theme: state.theme },
+  }));
+}
+
+function renderHistory() {
+  const list = $('history-list');
+  list.replaceChildren();
+  $('history-panel').hidden = recentPosts.length === 0;
+  for (const e of recentPosts) {
+    const li = document.createElement('li');
+    li.className = 'history-item';
+    if (e.thumb) {
+      const img = document.createElement('img');
+      img.src = e.thumb;
+      img.alt = 'Small preview of this post';
+      img.loading = 'lazy';
+      li.append(img);
+    }
+    const meta = document.createElement('div');
+    meta.className = 'history-meta';
+    const when = document.createElement('strong');
+    when.textContent = describeWhen(e.createdAt);
+    const what = document.createElement('span');
+    what.className = 'muted small';
+    what.textContent = [e.jobType, e.businessName, hasCaptions(e) ? 'captions saved' : ''].filter(Boolean).join(', ');
+    const row = document.createElement('div');
+    row.className = 'actions';
+    const use = document.createElement('button');
+    use.type = 'button';
+    use.className = 'secondary';
+    use.dataset.historyUse = e.id;
+    use.textContent = 'Use these words again';
+    const del = document.createElement('button');
+    del.type = 'button';
+    del.className = 'link-button';
+    del.dataset.historyRemove = e.id;
+    del.textContent = 'Remove';
+    row.append(use, del);
+    meta.append(when, what, row);
+    li.append(meta);
+    list.append(li);
+  }
+}
+
+function setSelect(id, value) {
+  const el = $(id);
+  if ([...el.options].some((o) => o.value === value)) { el.value = value; return true; }
+  return false;
+}
+
+function useEntry(e) {
+  state.businessName = e.businessName;
+  state.tagline = e.tagline;
+  if (e.look.size) state.size = e.look.size;
+  if (e.look.arrangement) state.arrangement = e.look.arrangement;
+  if (e.look.theme && THEMES[e.look.theme]) state.theme = e.look.theme;
+  $('business-name').value = state.businessName;
+  $('tagline').value = state.tagline;
+  for (const [name, key] of [['arrangement', 'arrangement'], ['size', 'size'], ['theme', 'theme']]) {
+    for (const r of document.querySelectorAll(`input[name="${name}"]`)) r.checked = r.value === state[key];
+  }
+  if (e.jobType) {
+    if (!setSelect('job-type', e.jobType)) { $('job-type').value = 'other'; $('job-other').value = e.jobType; }
+    $('job-other-wrap').hidden = $('job-type').value !== 'other';
+  }
+  $('town').value = e.town;
+  if (hasCaptions(e)) {
+    $('cap-google').value = e.captions.google;
+    $('cap-facebook').value = e.captions.facebook;
+    $('cap-instagram').value = e.captions.instagram;
+    $('caption-results').hidden = false;
+  }
+  changed();
+  setStatus('history-status', hasCaptions(e)
+    ? 'Words, colors and captions are back. Add new photos to make a fresh post.'
+    : 'Words and colors are back. Add new photos to make a fresh post.');
+}
+
+document.addEventListener('click', (e) => {
+  const use = e.target.closest('[data-history-use]');
+  if (use) {
+    const entry = recentPosts.find((x) => x.id === use.dataset.historyUse);
+    if (entry) useEntry(entry);
+    return;
+  }
+  const del = e.target.closest('[data-history-remove]');
+  if (del) {
+    saveHistory(removeEntry(recentPosts, del.dataset.historyRemove));
+    setStatus('history-status', 'Removed.');
+  }
+});
+
+$('history-clear').addEventListener('click', () => {
+  if (!confirm('Remove all recent posts from this device?')) return;
+  saveHistory([]);
+  currentEntryId = null;
+});
 
 // ---------- captions ----------
 $('job-type').addEventListener('change', () => {
@@ -342,6 +658,7 @@ $('save-settings').addEventListener('click', () => {
   store(KEY_STORE, key);
   store(MODEL_STORE, model === DEFAULT_MODEL ? null : model);
   setStatus('settings-status', key ? 'Saved in this browser.' : 'Saved. No key yet.');
+  if (key) trackKeySaved();
 });
 
 $('forget-key').addEventListener('click', () => {
@@ -386,12 +703,26 @@ $('write-captions').addEventListener('click', async () => {
     $('cap-instagram').value = caps.instagram;
     $('caption-results').hidden = false;
     setStatus('caption-status', 'Done. Edit them if you like, then copy.');
+    recordHistory();
+    showBy5Cta();
+    trackResult({ kind: 'captions', tone: $('tone').value });
+    sendToWebhook({ type: 'captions', job_type: jobType, tone: $('tone').value, captions: caps });
+    postEmbedResult({ kind: 'captions', count: 3 });
   } catch (err) {
     if (err && err.name === 'AbortError') return;
+    track('result_failed', { kind: 'captions', error: errorCategory(err) });
     setStatus('caption-status', (err && err.message) || 'Something went wrong. Please try again.', true);
   } finally {
     btn.disabled = false;
   }
+});
+
+// Play AI content policy: "Report this result" opens an email draft with the captions shown
+// (capped, editable before sending). Built on tap so it matches any edits. No photos or key.
+$('report-captions').addEventListener('click', (e) => {
+  const caps = currentCaptions();
+  const text = [caps.google, caps.facebook, caps.instagram].filter(Boolean).join('\n\n');
+  e.currentTarget.href = reportMailto('Before & After Post Maker', text);
 });
 
 async function copyText(text) {
@@ -417,6 +748,7 @@ document.addEventListener('click', async (e) => {
   const btn = e.target.closest('[data-copy]');
   if (!btn) return;
   const ok = await copyText($(btn.dataset.copy).value);
+  if (ok) trackShare('copied', { what: 'caption' });
   const old = btn.textContent;
   btn.textContent = ok ? 'Copied' : 'Copy failed';
   setTimeout(() => { btn.textContent = old; }, 1500);
@@ -424,12 +756,21 @@ document.addEventListener('click', async (e) => {
 
 // ---------- start ----------
 loadPrefs();
-state.size = ['square', 'portrait', 'wide'].includes(state.size) ? state.size : 'square';
+state.size = cleanSizeKey(state.size);
+state.logoPosition = cleanLogoPosition(state.logoPosition);
+state.logoSize = cleanLogoSize(state.logoSize);
 state.arrangement = ['side', 'stack'].includes(state.arrangement) ? state.arrangement : 'side';
 if (!THEMES[state.theme]) state.theme = 'clean';
 buildThemePicker();
 bindRadio('arrangement', 'arrangement');
 bindRadio('size', 'size');
+bindRadio('logo-position', 'logoPosition');
+bindRadio('logo-size', 'logoSize');
+for (const r of document.querySelectorAll('input[name="size"]')) {
+  r.addEventListener('change', () => { if (r.checked && SIZES[r.value]) track('feature_used', { feature: `size_${r.value}` }); });
+}
+useLogo(load(LOGO_STORE));
+applyBy5Cta($('by5-cta-text'), CONFIG);
 bindRadio('theme', 'theme');
 bindText('business-name', 'businessName');
 bindText('tagline', 'tagline');
@@ -438,4 +779,20 @@ bindText('after-label', 'afterLabel');
 bindCheck('show-labels', 'showLabels');
 bindCheck('show-credit', 'showCredit');
 loadSettings();
+renderHistory();
 render();
+setupExtras({
+  hasKey: () => Boolean((load(KEY_STORE) || '').trim()),
+  openSettings: () => { $('settings').open = true; $('api-key').focus(); },
+  saveKey: (key) => { $('api-key').value = key; $('save-settings').click(); },
+});
+setupEmbed({ app: CONFIG.app, onLoaded: () => track('embed_loaded') });
+
+// Offline support and "Add to Home Screen". The app works the same without it.
+if ('serviceWorker' in navigator && window.isSecureContext) {
+  const registerWorker = () => {
+    navigator.serviceWorker.register('./sw.js', { scope: './' }).catch(() => { /* fine: works online only */ });
+  };
+  if (document.readyState === 'complete') registerWorker();
+  else window.addEventListener('load', registerWorker, { once: true });
+}
