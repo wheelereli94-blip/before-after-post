@@ -1,6 +1,6 @@
 {
   "packageId": "app.by5.beforeafterpost",
-  "host": "wheelereli94-blip.github.io",
+  "host": "before-after-post.eli-4c5.workers.dev",
   "name": "Before & After Post Maker",
   "launcherName": "Before/After",
   "display": "standalone",
@@ -12,9 +12,9 @@
   "navigationDividerColorDark": "#2563EB",
   "backgroundColor": "#FDFBF7",
   "enableNotifications": false,
-  "startUrl": "/before-after-post/",
-  "iconUrl": "https://wheelereli94-blip.github.io/before-after-post/icons/icon-512.png",
-  "maskableIconUrl": "https://wheelereli94-blip.github.io/before-after-post/icons/icon-512.png",
+  "startUrl": "/",
+  "iconUrl": "https://before-after-post.eli-4c5.workers.dev/icons/icon-512.png",
+  "maskableIconUrl": "https://before-after-post.eli-4c5.workers.dev/icons/icon-512.png",
   "splashScreenFadeOutDuration": 300,
   "signingKey": {
     "path": "./android.keystore",
@@ -24,7 +24,7 @@
   "appVersionCode": 1,
   "shortcuts": [],
   "generatorApp": "bubblewrap-cli",
-  "webManifestUrl": "https://wheelereli94-blip.github.io/before-after-post/manifest.webmanifest",
+  "webManifestUrl": "https://before-after-post.eli-4c5.workers.dev/manifest.webmanifest",
   "fallbackType": "customtabs",
   "features": {},
   "alphaDependencies": {
@@ -33,7 +33,7 @@
   "enableSiteSettingsShortcut": true,
   "isChromeOSOnly": false,
   "isMetaQuest": false,
-  "fullScopeUrl": "https://wheelereli94-blip.github.io/before-after-post/",
+  "fullScopeUrl": "https://before-after-post.eli-4c5.workers.dev/",
   "minSdkVersion": 24,
   "orientation": "portrait",
   "fingerprints": [],

@@ -1,5 +1,7 @@
 # Before & After Post Maker
 
+**Live:** https://before-after-post.eli-4c5.workers.dev/ (Cloudflare Workers static assets, free plan). Cloudflare redeploys on every push to `main` (`wrangler.jsonc`; `.assetsignore` keeps tests and build files off the site).
+
 A free, simple web app for any service business that posts job photos: cleaning, detailing, landscaping, remodeling, pressure washing and more.
 
 Drop in a before photo and an after photo, and get a polished card ready to post: side by side or top and bottom, sized for where you post it: Instagram square (1080×1080), Instagram portrait (1080×1350), Story or Reels (1080×1920), Facebook (1200×630), Google Business Profile (1200×900) or wide (1600×1000). The picture downloads at exactly that size. Add your business name, a short tagline, BEFORE / AFTER labels and your logo (saved only in your browser, shrunk to at most 256px, in the corner and size you pick), and pick a color theme. Download it as a PNG, or share it straight from your phone.
@@ -50,7 +52,7 @@ It works like an app once added to your home screen, and opens even without inte
 ## Google Play
 
 This app can also ship on Google Play as a Trusted Web Activity (TWA): a small Android app that opens the live site
-(<https://wheelereli94-blip.github.io/before-after-post/>) full screen in Chrome, with no browser bar.
+(<https://before-after-post.eli-4c5.workers.dev/>) full screen in Chrome, with no browser bar.
 
 - `android/twa-manifest.json`: the [Bubblewrap](https://github.com/GoogleChromeLabs/bubblewrap) config. Package name
   `app.by5.beforeafterpost`, launcher name "Before/After", version 1.0.0 (code 1).
@@ -60,8 +62,7 @@ This app can also ship on Google Play as a Trusted Web Activity (TWA): a small A
 - `privacy.html`: the privacy policy (linked in the footer; use its live address in Play Console).
 
 The build happens **after the site is public**, because Bubblewrap downloads the icons from the live site and the
-Android app checks `https://wheelereli94-blip.github.io/.well-known/assetlinks.json` (in the
-`wheelereli94-blip.github.io` repo) to open without a browser bar. Then, on a computer with Node:
+Android app checks `https://before-after-post.eli-4c5.workers.dev/.well-known/assetlinks.json` (a `.well-known/assetlinks.json` file in this repo) to open without a browser bar. Then, on a computer with Node:
 
 1. `npm i -g @bubblewrap/cli`
 2. In `android/`, create your own signing key (keep the file and its passwords safe; they are never committed):
@@ -134,7 +135,7 @@ batched and sent when the page is hidden or every 20 events. No cookies, autocap
 Any site can show the tool in an iframe with `?embed=1`; see `embed.html` for the copy-paste code:
 
 ```html
-<iframe src="https://wheelereli94-blip.github.io/before-after-post/?embed=1" loading="lazy" style="width:100%;border:0;min-height:640px" title="Before  After Post Maker by BY5"></iframe>
+<iframe src="https://before-after-post.eli-4c5.workers.dev/?embed=1" loading="lazy" style="width:100%;border:0;min-height:640px" title="Before  After Post Maker by BY5"></iframe>
 ```
 
 Embed mode hides the header and footer and shows a small "Powered by BY5" link. The page posts

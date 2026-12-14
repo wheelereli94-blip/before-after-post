@@ -17,7 +17,7 @@ export const CONFIG = {
   freeTriesUrl: '',
   appName: "Before & After Post Maker",
   version: '1.1.0',
-  url: 'https://wheelereli94-blip.github.io/before-after-post/',
+  url: 'https://before-after-post.eli-4c5.workers.dev/',
   analytics: {
     host: 'https://us.i.posthog.com',
     key: 'phc_vw5Kr6upsKuYpKASdLhazjaT5trsWjWCBMFCuCWiPPxC',
