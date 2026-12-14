@@ -1,5 +1,6 @@
 // Calls Google Gemini from the browser with the visitor's own key.
 // The key is passed in by the caller; it is never stored in this file.
+import { aiFetch } from './freetries.js';
 import { geminiUrl, buildGeminiRequest, buildCaptionPrompt, parseCaptionResponse, describeApiError, CaptionError } from './logic.js';
 
 export async function writeCaptions({ apiKey, model, imagesBase64, options, signal }) {
@@ -7,7 +8,7 @@ export async function writeCaptions({ apiKey, model, imagesBase64, options, sign
   const body = buildGeminiRequest(buildCaptionPrompt(options), imagesBase64);
   let res;
   try {
-    res = await fetch(geminiUrl(model), {
+    res = await aiFetch(geminiUrl(model), {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', 'x-goog-api-key': apiKey },
       body: JSON.stringify(body),

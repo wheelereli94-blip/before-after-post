@@ -17,6 +17,7 @@ import { track, trackResult, trackShare } from './track.js';
 import { errorCategory } from './errors.js';
 import { referralUrl } from './referral.js';
 import { setupEmbed, postEmbedResult } from './embed.js';
+import { keyOrFreeTries } from './freetries.js';
 import { setupExtras, sendToWebhook, trackKeySaved } from './extras.js';
 
 const KEY_STORE = 'bapm.apiKey';
@@ -673,7 +674,7 @@ $('write-captions').addEventListener('click', async () => {
     setStatus('caption-status', 'Add both photos first.', true);
     return;
   }
-  const apiKey = (load(KEY_STORE) || $('api-key').value || '').trim();
+  const apiKey = keyOrFreeTries(load(KEY_STORE) || $('api-key').value);
   if (!apiKey) {
     $('settings').open = true;
     setStatus('caption-status', 'Add your free Google AI key in Settings, then press Save.', true);
