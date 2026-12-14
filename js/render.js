@@ -2,7 +2,7 @@
 import { SIZES, THEMES, computeLayout, photoPlacement, fitText, logoBox, LOGO_MAX_SIDE, LOGO_MAX_CHARS } from './logic.js';
 
 const FONT = 'system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif';
-export const CREDIT_TEXT = 'Made free with Before & After Post Maker · by5.app';
+export const CREDIT_TEXT = 'Made free with Before & After Post Maker, by5.app';
 
 function roundRectPath(ctx, x, y, w, h, r) {
   const rr = Math.max(0, Math.min(r, w / 2, h / 2));

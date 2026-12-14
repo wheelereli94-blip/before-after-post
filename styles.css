@@ -1,16 +1,16 @@
 :root {
-  --accent: #2563eb;
-  --accent-dark: #1d4ed8;
-  --text: #111827;
-  --muted: #4b5563;
-  --line: #e5e7eb;
-  --bg: #ffffff;
-  --soft: #f9fafb;
-  --error: #b91c1c;
-  --field-bg: #ffffff;
-  --field-line: #cbd5e1;
-  --tint: #eff6ff;
-  --radius: 12px;
+  --accent: #26221D;
+  --accent-dark: #26221D;
+  --text: #26221D;
+  --muted: #6A625A;
+  --line: #26221D;
+  --bg: #FDFBF7;
+  --soft: #FDFBF7;
+  --error: #B42318;
+  --field-bg: #FDFBF7;
+  --field-line: #26221D;
+  --tint: #FDFBF7;
+  --radius: 22px;
   color-scheme: light dark;
   font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   color: var(--text);
@@ -79,7 +79,7 @@ a { color: var(--accent-dark); }
   border-radius: 6px;
   touch-action: none;
   cursor: grab;
-  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.08);
+  box-shadow: none;
 }
 #card.dragging { cursor: grabbing; }
 #card:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
@@ -177,7 +177,7 @@ button {
 }
 button:hover { background: var(--soft); }
 button:disabled { opacity: 0.6; cursor: progress; }
-button.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+button.primary { background: var(--accent); border-color: var(--accent); color: var(--on-btn); }
 button.primary:hover { background: var(--accent-dark); }
 button.link-button {
   border: 0; background: none; padding: 4px 0; min-height: 44px;
@@ -239,20 +239,18 @@ h3.sub { font-size: 1rem; margin: 16px 0 4px; }
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --accent: #3b82f6;
-    --accent-dark: #93c5fd;
-    --text: #f3f4f6;
-    --muted: #9ca3af;
-    --line: #374151;
-    --bg: #111827;
-    --soft: #1f2937;
-    --error: #f87171;
-    --field-bg: #1f2937;
-    --field-line: #4b5563;
-    --tint: #1e3a8a;
+    --accent: #F3F0EA;
+    --accent-dark: #F3F0EA;
+    --text: #F3F0EA;
+    --muted: #A9ADB3;
+    --line: #4D525B;
+    --bg: #171614;
+    --soft: #2D2F34;
+    --error: #F97066;
+    --field-bg: #2D2F34;
+    --field-line: #6C737F;
+    --tint: #2D2F34;
   }
-  button.primary { background: #2563eb; border-color: #2563eb; }
-  button.primary:hover { background: #1d4ed8; }
 }
 
 @media (min-width: 900px) {
@@ -298,7 +296,7 @@ html.embed [data-chrome] { display: none !important; }
 .extras .extras-check { display: flex; align-items: center; gap: 8px; min-height: 44px; font-weight: 500; }
 .extras .extras-check input { width: 22px; height: 22px; margin: 0; }
 #webhook-msg.bad { font-weight: 700; }
-dialog.onboard { max-width: 28rem; width: calc(100% - 32px); border: 0; border-radius: 14px; padding: 20px 22px; box-shadow: 0 10px 40px rgba(0, 0, 0, 0.3); }
+dialog.onboard { max-width: 28rem; width: calc(100% - 32px); border: 0; border-radius: 14px; padding: 20px 22px; border: 1.5px solid var(--text); box-shadow: none; }
 dialog.onboard::backdrop { background: rgba(0, 0, 0, 0.45); }
 dialog.onboard h2 { margin: 0 0 8px; font-size: 1.25rem; }
 dialog.onboard ol { padding-left: 1.3rem; line-height: 1.5; margin: 0 0 12px; }
@@ -312,3 +310,13 @@ dialog.onboard li { margin-bottom: 6px; }
 .embed-doc { max-width: 760px; margin: 0 auto; padding: 16px; line-height: 1.55; }
 .embed-doc pre { overflow-x: auto; padding: 12px; border-radius: 8px; border: 1px solid color-mix(in srgb, currentColor 25%, transparent); white-space: pre-wrap; word-break: break-word; font-size: 0.85rem; }
 .embed-doc code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+
+/* BY5 polish (Dec 2026): same look as BY5. Pill buttons, outline cards, no fills, plain focus ring. */
+:root { --on-btn: #FAF7F2; }
+@media (prefers-color-scheme: dark) { :root { --on-btn: #171614; } }
+button, .btn, input[type="submit"], input[type="button"] { border-radius: 999px; min-height: 44px; }
+input::placeholder, textarea::placeholder { color: var(--muted); opacity: 1; }
+:focus-visible { outline: 2px solid var(--text); outline-offset: 2px; box-shadow: 0 0 0 5px color-mix(in srgb, var(--text) 15%, transparent); }
+dialog::backdrop { background: color-mix(in srgb, #171614 55%, transparent); }
+[role="tab"], .tab { border-radius: 0; }
+label.btn { min-height: 44px; display: inline-flex; align-items: center; justify-content: center; }
