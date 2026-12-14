@@ -567,7 +567,7 @@ function renderHistory() {
     when.textContent = describeWhen(e.createdAt);
     const what = document.createElement('span');
     what.className = 'muted small';
-    what.textContent = [e.jobType, e.businessName, hasCaptions(e) ? 'captions saved' : ''].filter(Boolean).join(' · ');
+    what.textContent = [e.jobType, e.businessName, hasCaptions(e) ? 'captions saved' : ''].filter(Boolean).join(', ');
     const row = document.createElement('div');
     row.className = 'actions';
     const use = document.createElement('button');
@@ -784,6 +784,7 @@ render();
 setupExtras({
   hasKey: () => Boolean((load(KEY_STORE) || '').trim()),
   openSettings: () => { $('settings').open = true; $('api-key').focus(); },
+  saveKey: (key) => { $('api-key').value = key; $('save-settings').click(); },
 });
 setupEmbed({ app: CONFIG.app, onLoaded: () => track('embed_loaded') });
 
