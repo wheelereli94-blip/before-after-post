@@ -28,7 +28,7 @@ Cleaners, detailers, landscapers, painters, remodelers and other local service b
 
 ## Links
 
-- [Before & After Post Maker](https://wheelereli94-blip.github.io/before-after-post/): open the app in any browser.
-- [Embed it on your site](https://wheelereli94-blip.github.io/before-after-post/embed.html): one iframe with `?embed=1`, plus postMessage events for height and results.
-- [Privacy policy](https://wheelereli94-blip.github.io/before-after-post/privacy.html): what is stored, what is sent, and how to turn stats off.
+- [Before & After Post Maker](https://before-after-post.eli-4c5.workers.dev/): open the app in any browser.
+- [Embed it on your site](https://before-after-post.eli-4c5.workers.dev/embed.html): one iframe with `?embed=1`, plus postMessage events for height and results.
+- [Privacy policy](https://before-after-post.eli-4c5.workers.dev/privacy.html): what is stored, what is sent, and how to turn stats off.
 - [BY5](https://by5.app/): software for local service businesses (scheduling, quotes, invoices), free to start. Contact: info@by5.app.
