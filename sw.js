@@ -1,6 +1,6 @@
 // Offline support. Keeps a copy of the app files so it opens without internet.
 // Bump VERSION whenever the list below changes.
-const VERSION = 'bapm-v8';
+const VERSION = 'bapm-v9';
 
 // Paths are relative to this file, so the site works under /before-after-post/ on GitHub Pages.
 const SHELL = [
