@@ -34,7 +34,7 @@ It works like an app once added to your home screen, and opens even without inte
 ## Privacy
 
 - Your photos stay in your browser. Nothing is uploaded to any server run by this app (there isn't one).
-- Photos are only sent to Google if you press **Write captions**, using **your own** Google AI key. They are shrunk to about 1024 pixels first.
+- Photos are only sent to Google if you press **Write captions**, using **your own** Google AI key, or through BY5's free-tries server (which keeps no copy) if you have none. They are shrunk to about 1024 pixels first.
 - Your key is saved only in your browser's local storage. Use **Remove my key** in Settings to delete it.
 - On Google's free tier, Google may use what you send to improve its products, so don't send anything you're not okay with.
 - Your layout choices, business name and tagline are remembered in your browser's local storage so you don't have to retype them.
