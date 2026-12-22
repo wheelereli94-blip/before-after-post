@@ -14,7 +14,7 @@
 export const CONFIG = {
   app: 'before-after-post',
   // BY5 free tries server (by5-tools-api/free-tries). '' = off: people need their own key.
-  freeTriesUrl: '',
+  freeTriesUrl: 'https://by5-free-tries.eli-4c5.workers.dev',
   appName: "Before & After Post Maker",
   version: '1.1.0',
   url: 'https://before-after-post.eli-4c5.workers.dev/',
@@ -28,9 +28,9 @@ export const CONFIG = {
     steps: [
       "Add a before photo and an after photo.",
       "Pick a layout, size, colors and words, then download or share the picture.",
-      "Want captions too? Add your own free Gemini key in Settings and tap Write captions.",
+      "Want captions too? Tap Write captions. You get 5 free AI tries a day.",
     ],
-    keyNote: "Optional: pictures work without one.",
+    keyNote: "Optional: add one for more than 5 captions a day.",
     buttonClass: 'secondary',
   },
 };

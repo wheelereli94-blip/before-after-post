@@ -37,13 +37,13 @@ Your last 12 posts are kept on your device as a small preview with their words, 
 PRIVATE BY DESIGN
 - No account and no sign-in.
 - Photos stay on your device. The full photos are never saved by the app.
-- Photos are sent to Google's Gemini API only when you tap Write captions, using your own key.
+- Photos are sent to Google's Gemini API only when you tap Write captions. Free tries pass through BY5's server, which keeps no copy; with your own key it goes straight to Google.
 - No ads. Only anonymous usage stats (a random app ID and which features get used, never your content), which you can turn off in Settings.
 
 WORKS OFFLINE
 Making and saving posts works with no signal. Captions need a connection.
 
-Free app; uses your own free Gemini API key for the optional captions. Get one at aistudio.google.com and paste it in Settings. On Google's free tier, Google may use what you send to improve its products.
+Free app with 5 free AI tries a day for the optional captions. For more, get your own free Gemini API key at aistudio.google.com and paste it in Settings. On Google's free tier, Google may use what you send to improve its products.
 
 AI captions can make mistakes. Read them before you post.
 
@@ -84,7 +84,7 @@ Pick up to 5 from Play Console's own tag list (Store presence > Store settings).
 
 ## Data safety
 
-Does the app collect or share any of the required user data types? **Yes.** Data counts as "collected" when it leaves the device, and the AI feature sends the user's chosen content from the device to Google's Gemini API (using the user's own key). BY5 runs no server and never receives it.
+Does the app collect or share any of the required user data types? **Yes.** Data counts as "collected" when it leaves the device, and the AI feature sends the user's chosen content from the device to Google's Gemini API: straight to Google with the user's own key, or through BY5's free-tries server when they have no key. That server passes the request on, keeps no content, and stores only a daily count per hashed IP address.
 
 - Is all user data encrypted in transit? **Yes** (HTTPS only, to generativelanguage.googleapis.com and us.i.posthog.com).
 - Do you provide a way for users to request that their data be deleted? **Yes.** Usage stats are tied only to a random app-generated ID. In Settings, **Reset my stats ID** deletes it from the device (so do clearing site data and uninstalling), and users can email info@by5.app with the ID shown in Settings to have its events deleted. Everything else the app saves stays on the device and the user can delete it in the app, by clearing site data, or by uninstalling (see the privacy policy).
@@ -116,7 +116,7 @@ Select **All or some functionality is restricted** and add these instructions:
 
 Without a key, the whole post maker works: add two photos, line them up, pick layout, size, labels and colors, then Download picture or Share.
 
-Only Write captions needs a Google Gemini API key, which each user creates for free in their own Google account.
+Write captions works without a key for 5 tries a day. After that it needs a Google Gemini API key, which each user creates for free in their own Google account.
 
 Get a key: <https://aistudio.google.com/apikey> (sign in with a Google account, Create API key, copy it), then paste it in the app's Settings and press Save.
 
