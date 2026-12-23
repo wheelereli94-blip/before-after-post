@@ -17,7 +17,7 @@ It works like an app once added to your home screen, and opens even without inte
 
 ## What's new
 
-- **Install to home screen** with its own icon, and it opens offline (a small service worker keeps a copy of the app files; AI caption requests always go straight to Google and are never stored).
+- **Install to home screen** with its own icon, and it opens offline (a small service worker keeps a copy of the app files; AI caption requests always go over the network and are never stored).
 - **One-tap Share** on phones: opens the share sheet with the picture attached and copies your caption so you can paste it. Where sharing pictures isn't supported, the button saves the picture and copies the caption instead.
 - **Your recent posts:** the last 12 posts you saved, shared or wrote captions for are kept on this device (a small preview and the words, never the full photos). Tap **Use these words again** to bring back the business name, colors and captions. **Clear all** removes them.
 - **Nicer link previews** when the site link is pasted into Facebook, iMessage, LinkedIn or X.
@@ -33,7 +33,7 @@ It works like an app once added to your home screen, and opens even without inte
 
 ## Privacy
 
-- Your photos stay in your browser. Nothing is uploaded to any server run by this app (there isn't one).
+- Your photos stay in your browser unless you ask for AI captions.
 - Photos are only sent to Google if you press **Write captions**, using **your own** Google AI key, or through BY5's free-tries server (which keeps no copy) if you have none. They are shrunk to about 1024 pixels first.
 - Your key is saved only in your browser's local storage. Use **Remove my key** in Settings to delete it.
 - On Google's free tier, Google may use what you send to improve its products, so don't send anything you're not okay with.
